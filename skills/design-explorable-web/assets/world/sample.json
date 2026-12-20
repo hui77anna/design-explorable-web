@@ -1,0 +1,6 @@
+{"title":"熔火山谷","theme":"lava","objects":[
+{"name":"熔岩观测站","type":"lab","x":-6.1,"z":2,"action":"read","text":"观测日志  /  07\n\n天色暗下来，岩浆的分流看得更清楚了。向山脚望去，两条金色的支流绕过了西侧的观测站。\n\n这里可以换成你的作品、图片或链接。"},
+{"name":"信号塔","type":"beacon","x":5.9,"z":0.9,"action":"switch"},
+{"name":"紫晶簇","type":"crystal","x":-2.9,"z":5.9,"action":"collect"},
+{"name":"探测车","type":"rover","x":3.65,"z":5.6,"action":"inspect","text":"拖动近看探测车，返回时会回到刚才的视角。"},
+{"name":"冰原之门","type":"gate","x":-6.25,"z":-4.2,"action":"world","to":"ice"}]}

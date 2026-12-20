@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>风屿 · 3D 交互调校台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#173c3d;--muted:#526e6c;--line:#dce2da;--warm:#f35a39;--paper:#f9f9f3;font:15px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
+body{margin:0}button,input{font:inherit;color:inherit;cursor:pointer;accent-color:#216e65;touch-action:manipulation}button{border:0;background:none;padding:0;min-height:44px;font-weight:600;transition:background .16s,color .16s,transform .16s}button:active:not(:disabled){transform:scale(.95)}button:disabled{opacity:.38;cursor:default}button:focus-visible,input:focus-visible,#stage:focus-visible{outline:3px solid #16645e;outline-offset:3px}
+#stage:focus-visible{outline-offset:-5px}svg{display:block}
+.wrap{max-width:1510px;margin:auto;padding:0 clamp(20px,3.7vw,64px) 28px}
+header,.brand,.row,.ctl,.tools,.demo,.readings,.guide{display:flex;align-items:center}
+header,.row,.ctl{justify-content:space-between}header{height:clamp(76px,10vh,104px);gap:12px}
+.brand{gap:12px;font-size:19px;font-weight:800;letter-spacing:-.035em}
+.brand svg{width:34px;height:34px;color:var(--warm)}
+.brand span{font-weight:500;border-left:1px solid #a8b9ac;line-height:1.1;padding-left:14px;color:var(--muted);font-size:15px;letter-spacing:0}
+header button{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+button:hover:not(:disabled){color:#006d62}header button:hover{color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,24.5vw,352px);gap:clamp(25px,3.3vw,60px);align-items:center}
+.panel{margin-right:4px}
+#copy{display:flex;align-items:center;gap:6px;color:#2a6d64;font-size:13px;min-width:84px;justify-content:flex-end}
+#copy svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.65;fill:none}
+#params{margin-top:6px;width:100%;min-height:115px;resize:vertical;border:1px solid var(--line);padding:10px;border-radius:8px;background:white;color:var(--ink);font:13px/1.5 ui-monospace,monospace}
+#damping:disabled,.ctl:has(+ #damping:disabled){opacity:.48;cursor:default}
+.settings:has(#reduced:checked) input{transition:none}
+body:has(#reduced:checked) *{transition:none!important}
+h1,h2{font-size:22px;margin:0;letter-spacing:-.025em;font-weight:740}h2{font-size:20px}
+.ctl{font-weight:560;margin:16px 0 4px}
+output,.readings{font:600 13px/1.35 ui-monospace,"SFMono-Regular",monospace;font-variant-numeric:tabular-nums}
+output{color:#2a736c}
+input[type=range]{display:block;width:100%;height:23px;margin:0;padding:0;--fill:50%;appearance:none;background:linear-gradient(to right,#226d64 var(--fill),#d9e1d9 var(--fill)) no-repeat center/100% 4px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid #226d64;box-shadow:0 1px 4px #184a3e22}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border:4px solid #226d64;border-radius:50%;background:white}
+.switch{display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:540;min-height:43px}
+.switch input{appearance:none;margin:0;width:39px;height:24px;padding:3px;background:#d1d9d3;border-radius:32px}
+.switch input:before{content:"";display:block;width:18px;height:18px;background:white;border-radius:100%;box-shadow:0 1px 3px #143e3c30;transition:transform .18s}
+.switch input:checked{background:#227669}.switch input:checked:before{transform:translateX(15px)}
+.switch:has(input:disabled){opacity:.55;cursor:default}
+.settings{margin:13px auto 17px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.demo{gap:8px;margin:12px 0 10px}.demo button{width:100%;background:#e7eee6;color:#24594f;border-radius:12px;font-size:14px}.demo button:first-child{background:#194b47;color:white}.demo button:hover:not(:disabled){background:#316d63;color:white}
+.note{color:var(--muted);font-size:14px;margin:0;line-height:1.7}
+#stage{position:relative;height:clamp(566px,calc(100svh - 124px),950px);border-radius:28px;isolation:isolate;background:radial-gradient(ellipse at 45% 34%,#ecf7e9a6,transparent 68%),linear-gradient(172deg,#cbe8e1,#aacfca 116%);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;outline-offset:-4px}
+#stage.grab{cursor:grabbing}#stage:before{content:"";position:absolute;inset:0;opacity:.24;background:radial-gradient(#36726b80 .8px,transparent 1.2px);background-size:19px 19px;mask-image:radial-gradient(ellipse,#0000 15%,black 70%)}
+.readings{position:absolute;z-index:3;inset:25px 28px auto;gap:22px;pointer-events:none;color:#244c4b;flex-wrap:wrap}
+.readings b{font-size:12px;font-family:system-ui,sans-serif;margin-right:6px;font-weight:500;color:#436761}
+#phase{margin-left:auto;font:600 13px system-ui,sans-serif;display:flex;align-items:center;gap:7px}
+#phase:before{content:"";width:7px;height:7px;border-radius:50%;background:#2a8c68}
+#phase[data-moving]:before{background:#d95835}
+#scene{position:absolute;inset:0;perspective:1250px;pointer-events:none}
+#model,.part{position:absolute;transform-style:preserve-3d;width:0;height:0}
+#model{top:49%;left:50%;pointer-events:auto}
+.plane{position:absolute;backface-visibility:hidden;box-shadow:inset 0 0 0 .45px #2f464517}
+#shadow{position:absolute;width:340px;height:98px;left:50%;top:49%;background:radial-gradient(ellipse,#284b4566,#284b4535 40%,#284b4500 72%);filter:blur(6px);transform-origin:0 0;pointer-events:none}
+#flash{pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse at 41% 43%,#fff 0 14%,#fff0 68%);opacity:0}
+.guide{position:absolute;z-index:3;inset:auto 24px 21px;gap:15px;justify-content:space-between;pointer-events:none}
+#hint{color:#2b5553;font-size:14px;font-weight:560}
+.tools{border-radius:15px;overflow:hidden;background:#fffef5e6;pointer-events:auto;box-shadow:0 3px 8px #2950450a}
+.tools button{display:grid;place-items:center;min-width:44px;min-height:44px}
+.tools button:hover:not(:disabled){background:#eef5e9}
+.tools i{display:block;background:#cfdfd7;height:21px;width:1px}
+.tools svg,header button svg{height:19px;width:19px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none;stroke-linejoin:round}
+.sr{width:1px;height:1px;position:absolute;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:1400px){.ctl{margin-top:23px}.settings{margin:18px auto 22px;padding-bottom:20px}.switch{min-height:47px}}
+@media(max-width:980px){.guide{flex-direction:column;gap:12px;bottom:18px}.readings{inset:23px 19px auto;gap:12px}.wrap{padding-inline:22px}.readings b{margin-right:3px}}
+@media(max-width:800px){main{display:block}.wrap{max-width:690px;padding-inline:14px}header{height:64px;padding-inline:4px}.brand{font-size:18px;gap:9px}.brand svg{width:28px;height:28px}.brand span{padding-left:9px;font-size:14px}header button{font-size:13px}.panel{margin:22px 6px 0;display:flex;flex-direction:column}.easter{order:-1;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:16px}.settings{width:100%}h1,h2{font-size:19px}.demo{margin:11px 0 9px}#stage{height:clamp(360px,52svh,550px);border-radius:20px}.readings{inset:17px 16px auto;gap:13px;font-size:12px}.guide{bottom:14px;gap:9px}#hint{font-size:13px}.ctl{margin:11px 0 3px}input[type=range]{height:34px}}
+@media(max-width:420px){.readings{gap:10px}#phase{font-size:12px}.readings b{font-size:11px}.guide{left:4px;right:4px}.readings span:nth-child(3) b{display:none}}
+@media(max-width:345px){.readings{gap:7px;inset-inline:10px}.brand span{font-size:12px}header button svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="currentColor"><path id="blade" d="M16.9 1.2C9.6 1.5 5.4 5.4 5 9.8c-.2 3 1.6 5.3 4.6 5.3 4.3 0 6.4-4.4 7.3-13.9Z"/><use href="#blade" transform="rotate(90 18 18)"/><use href="#blade" transform="rotate(180 18 18)"/><use href="#blade" transform="rotate(270 18 18)"/></g></svg>风屿<span>3D 交互调校台</span></div>
+  <button id="defaults"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 1.6 6"/></svg>恢复默认</button>
+</header>
+<main>
+<section id="stage" tabindex="0" aria-label="可转动的袖珍相机。方向键转动，按加减键缩放，空格按快门，R 复位。" aria-describedby="hint">
+  <div id="shadow"></div><div id="scene" aria-hidden="true"><div id="model"></div></div><div id="flash"></div>
+  <div class="readings" data-avoid><span><b>方位</b><span id="yaw">0°</span></span><span><b>俯仰</b><span id="pitch">0°</span></span><span><b>倍率</b><span id="zoom">1.00×</span></span><span id="phase">停稳</span></div>
+  <div class="guide" data-avoid>
+    <div id="hint">拖动转视角，滚轮缩放</div>
+    <div class="tools">
+      <button id="minus" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button id="plus" aria-label="放大" title="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+      <i></i>
+      <button id="home" aria-label="复位视角" title="复位视角"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4m8 0h4v4m0 6v4h-4m-8 0H4v-4"/><circle cx="12" cy="12" r="3"/></svg></button>
+    </div>
+  </div>
+</section>
+<div class="panel">
+  <div class="row"><h1>镜头手感</h1>
+    <button id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H3a1 1 0 0 1-1-1V4a2 2 0 0 1 2-2h8a1 1 0 0 1 1 1v1"/></svg><span id="copyText">复制参数</span></button>
+  </div>
+  <textarea id="params" hidden readonly aria-label="当前手感参数，请按 Command 或 Ctrl 加 C 复制"></textarea>
+  <label class="ctl" for="sensitivity">拖动灵敏度 <output id="sensitivityOut"></output></label>
+  <input id="sensitivity" type="range" min="50" max="180" step="5" value="100">
+  <label class="ctl" for="damping">惯性阻尼 <output id="dampingOut"></output></label>
+  <input id="damping" type="range" min="30" max="120" step="2" value="56" aria-description="阻尼越高，松手后滑得越短">
+  <label class="ctl" for="zoomGain">滚轮灵敏度 <output id="zoomGainOut"></output></label>
+  <input id="zoomGain" type="range" min="8" max="35" value="19">
+  <div class="settings">
+    <label class="switch">松手滑行<input id="inertia" type="checkbox" role="switch" checked></label>
+    <label class="switch">减少动态效果<input id="reduced" type="checkbox" role="switch"></label>
+  </div>
+  <section class="easter">
+    <h2>文字彩蛋</h2>
+    <div class="demo"><button id="snap">按快门</button><button id="song">听音符 ♪</button><button id="cheer">收回信</button></div>
+    <p class="note">轻点相机试试。连点三次，或手动转满一圈，看看它会说什么。</p>
+  </section>
+  <div class="sr" role="status" id="status"></div>
+</div>
+</main>
+</div>
+<script src="orbit.js"></script>
+<script src="word-pop.js"></script>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const model = $('model'), stage = $('stage')
+// The subject is made from CSS planes. Replace this block with your own renderer.
+function buildCamera(){
+  const position=(x,y,z)=>'translate3d('+x+'px,'+y+'px,'+z+'px)'
+  function group(parent,x,y,z,rotation=''){
+    const part=document.createElement('div')
+    part.className='part'
+    part.style.transform=position(x,y,z)+' '+rotation
+    parent.appendChild(part)
+    return part
+  }
+  function plane(parent,w,h,x,y,z,rotation,paint,css=''){
+    const el=document.createElement('div')
+    el.className='plane'
+    el.style.cssText='width:'+w+'px;height:'+h+'px;left:'+(-w/2)+'px;top:'+(-h/2)+'px;transform:'+position(x,y,z)+' '+rotation+';background:'+paint+';'+css
+    parent.appendChild(el)
+    return el
+  }
+  function disc(parent,d,z,paint,css=''){
+    return plane(parent,d,d,0,0,z,'',paint,'border-radius:50%;'+css)
+  }
+  function barrel(parent,r,z,length,color,tread=false,count=40){
+    const a=2*Math.PI/count
+    for(let i=0;i<count;i++){
+      const l=.85+.18*Math.cos(i*a+.56)+(tread && i%2 ? .14 : 0)
+      const c='rgb('+color.map(ch=>Math.min(255,Math.round(ch*l))).join(',')+')'
+      plane(parent,2*r*Math.tan(a/2)+.35,length+.45,0,0,z+length/2,
+        'rotateZ('+i*a+'rad) translateY(-'+r+'px) rotateX(90deg)',c,'box-shadow:none')
+    }
+  }
+
+  const paint='linear-gradient(#fffaf0 0%,#eee9d9 22%,#dedacd 22.5%,#fff9ea 23.5%,#faf4e1 25%,#d84c31 25.5%,#fd6749 26%,#ef522d 91%,#d74826 92%,#d4d1bf 92.5%,#f0eade 94%,#e0d8c4)'
+  const caseFinish='linear-gradient(#0000 25%,#f055341a 26%,#f0553422 92%,#0000 92.5%),'+paint
+  const paper='#f7f1df',dark='#223c3c'
+  const body=group(model,0,0,0)
+  plane(body,292,192,0,0,48,'',caseFinish)
+  plane(body,292,192,0,0,-48,'rotateY(180deg)',caseFinish)
+  for(const side of [-1,1]){
+    plane(body,60.5,192,164*side,0,0,'rotateY('+90*side+'deg)',caseFinish)
+    for(const end of [-1,1]){
+      for(let j=0;j<8;j++){
+        const a=(j+.5)*Math.PI/16
+        const x=side*(146+18*Math.sin(a)),z=end*(30+18*Math.cos(a))
+        const ang=side*(end>0?a:Math.PI-a)
+        const shade=Math.max(0,.13*Math.sin(a)*side+.05*(1-Math.cos(a)))
+        plane(body,3.86,192,x,0,z,'rotateY('+ang+'rad)','linear-gradient(#27322d'+Math.round(shade*255).toString(16).padStart(2,'0')+',#27322d'+Math.round(shade*255).toString(16).padStart(2,'0')+'),'+caseFinish,'box-shadow:none')
+      }
+    }
+    const sideWall=group(body,164.3*side,0,0,'rotateY('+90*side+'deg)')
+    plane(sideWall,34,16,0,-63,1,'','#a5a295','border:3px solid #d6cdb9;border-radius:5px;box-shadow:inset 0 0 0 3px #534f41')
+    for(let i=0;i<4;i++)plane(sideWall,26,3,0,3+i*7,.5,'','#b73d29','border-radius:4px;box-shadow:0 1px #ff8565')
+  }
+  const top=group(body,0,-96,0,'rotateX(90deg)')
+  plane(top,328,96,0,0,0,'','linear-gradient(110deg,#fcfaf0,#e9e5d7 66%,#fffdf6)','border-radius:18px;box-shadow:inset 0 1.3px 3px #fff')
+  plane(body,328,96,0,96,0,'rotateX(-90deg)','#c7bfa8','border-radius:18px')
+  const button=group(top,-106,1,0)
+  barrel(button,24,0,5,[153,148,129],false,24)
+  disc(button,48,5,'linear-gradient(97deg,#c7bda4,#fffef5)')
+  barrel(button,18,5,8,[207,51,23],false,24)
+  disc(button,36,13,'linear-gradient(120deg,#ff8a64,#f44f2c)','box-shadow:inset 1px 2px 2px #ffaf86')
+  const dial=group(top,110,-2,0)
+  barrel(dial,27,0,10,[60,71,68],true,44)
+  disc(dial,54,10,'repeating-conic-gradient(#d6d5c6 0deg 1deg,#243d39 2deg 15deg)','border:3px solid #455550')
+  disc(dial,39,10.7,'#273e3d','color:#eee7d0;text-align:center;font:12px/39px monospace').textContent='AUTO'
+  plane(top,44,8,0,-27,1,'','#253a38','border-radius:8px')
+  for(let i=0;i<5;i++)plane(top,3,16,-62+i*6,-6,1,'','#a9a797','border-radius:2px')
+  // Finders and signature.
+  plane(body,72,23,-98,-72,49,'','repeating-linear-gradient(90deg,#edf1dc 0 2px,#b7c5b9 2px 3px)','box-shadow:0 1.5px 0 #fff;border:3px solid #516362;border-radius:6px')
+  plane(body,46,27,109,-72,49,'','linear-gradient(145deg,#6b8f8e,#152e2f 55%,#34696e)','border:5px solid #263d3b;border-radius:6px')
+  plane(body,9,9,73,-72,49,'','#75b984','border:2px solid #3c6953;border-radius:50%')
+  const brand=plane(body,74,58,-99,16,49,'','transparent','color:#ffefd4;text-shadow:0 2px #bb3d27;box-shadow:none;font:1000 italic 57px/1 Arial,sans-serif;text-align:center;letter-spacing:-5px')
+  brand.textContent='07'
+  plane(body,76,16,-96,53,49,'','transparent','color:#fff2d8;box-shadow:none;text-align:center;letter-spacing:2px;font:700 9px/16px monospace').textContent='FENG YU'
+  for(let i=0;i<3;i++)plane(body,5,63,118+9*i,18,49,'','linear-gradient(90deg,#cd4327,#fb7b57)','border-radius:5px')
+  // Lens shade, knurled rim, glass and reflections.
+  const lens=group(body,21,11,48.5)
+  disc(lens,161,0,'#b43d28','box-shadow:3px 8px 15px #812b2770')
+  barrel(lens,77,0,11,[204,199,174],false,46)
+  disc(lens,155,11,'linear-gradient(140deg,#fffdf6,#d6cdb3 52%,#c2b79f)')
+  barrel(lens,68,11,29,[43,59,60],true,76)
+  disc(lens,137,40,'linear-gradient(135deg,#556967,#122528 65%,#465053)','border:1.7px solid #273d3b')
+  disc(lens,130,40.6,'#1a3031','border:2px solid #71807b')
+  disc(lens,109,41,'#223737','border:1px solid #0a2225;box-shadow:0 0 0 1px #566663, inset 1px 2px 4px #061218')
+  disc(lens,101,41.5,'repeating-radial-gradient(#142627 0 2px,#39504f 2px 3px)')
+  disc(lens,83,42,'radial-gradient(ellipse at 72% 77%,#119795,#26515a 29%,#132933 54%,#315365 70%,#122730)','border:3px solid #0b2228;box-shadow:inset 2px 4px 8px #041c21')
+  disc(lens,51,42.4,'radial-gradient(at 38% 29%,#132e4a,#0b1e2b 60%,#123444)','border:1px solid #6b999680')
+  plane(lens,29,14,-13,-19,43,'rotate(-32deg)','linear-gradient(160deg,#fffde5d6,#eafffc22)','border-radius:50%')
+  plane(lens,9,9,8,4,43.3,'','#cffaf4a6','border-radius:50%')
+  const rear=group(body,0,0,-48.6,'rotateY(180deg)')
+  plane(rear,65,24,-96,-73,1,'','linear-gradient(135deg,#406b6c,#283d43)','border:4px solid #293f3f;border-radius:4px')
+  plane(rear,36,14,109,-73,1,'','linear-gradient(90deg,#82928a 50%,#40554d 50%)','border-radius:12px')
+  plane(rear,199,114,-30,15,1,'','#223938','border-radius:10px;box-shadow:0 3px 4px #852d2a72')
+  plane(rear,184,99,-30,15,2,'','radial-gradient(circle at 71% 33%,#ffc055 0 11%,#fff0 11.5%),linear-gradient(#a7d9d8,#fff2d0 61%,#4caca9 62%,#128693)','border-radius:4px')
+  plane(rear,80,38,-9,13,3,'','#fff8e3','clip-path:polygon(48% 0,48% 88%,15% 88%,48% 0,52% 9%,74% 88%,52% 88%,52% 9%,48% 0,48% 100%,0 93%,100% 93%,89% 100%,48% 100%)')
+  plane(rear,100,32,-72,28,4,'','#2c7367','clip-path:polygon(0 26%,12% 43%,33% 14%,51% 60%,68% 50%,100% 94%,0 94%)')
+  for(let i=0;i<3;i++)plane(rear,23,23,107,-18+i*34,1,'',i===0?paper:dark,'border-radius:50%;box-shadow:0 2px 2px #98301f')
+  return {button}
+}
+const camera=buildCamera()
+// Reusable controls. All positions are relative to the viewport of the model.
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+const orbit=createExplorableOrbit({detail:true,yaw:-.46,pitch:.345})
+const home=orbit.snapshot()
+const tell=msg=>{$('status').textContent=msg}
+function localRect(el){
+  const h=stage.getBoundingClientRect(),r=el.getBoundingClientRect()
+  return {left:r.left-h.left,top:r.top-h.top,right:r.right-h.left,bottom:r.bottom-h.top}
+}
+const words=createWordPop(stage,{
+  reduced:()=>orbit.config.reduced,announce:tell,
+  avoid:()=>{
+    const zones=Array.from(stage.querySelectorAll('[data-avoid]'),localRect)
+    const p=shutterPoint(), radius=21*scale*orbit.pose.zoom
+    if(p)zones.push({left:p.x-radius,right:p.x+radius,top:p.y-radius*.7,bottom:p.y+radius*.7})
+    return zones
+  }
+})
+let w=0,h=0,scale=1,frame=0,clock=0,mode=matchMedia('(pointer:coarse)').matches?'touch':'mouse'
+const discoveries=createWordTriggers()
+let eventType='',candidate=false,learned=false,hintTimer=0
+let audio=null,flashAt=-Infinity,slide=true,copyTimer=0
+function instruction(){
+  if(mode==='key')return '方向键转动，＋ / − 缩放，空格按快门'
+  if(orbit.target.zoom>1.15)return mode==='touch'?'双指一起移动，查看局部':'按住右键拖动，查看局部'
+  if(learned)return mode==='touch'?'轻点相机，试试快门':'点相机按快门，按 R 复位'
+  return mode==='touch'?'单指拖动转视角，双指缩放':'拖动转视角，滚轮缩放'
+}
+function hint(temp){
+  clearTimeout(hintTimer)
+  $('hint').textContent=temp||instruction()
+  if(temp)hintTimer=setTimeout(()=>hint(),1600)
+}
+function clearAction(){
+  words.clear()
+  discoveries.interrupt()
+  $('flash').getAnimations?.().forEach(anim=>anim.cancel())
+}
+function wake(){
+  if(frame)return
+  clock=performance.now()
+  frame=requestAnimationFrame(draw)
+}
+function number(id,v){if($(id).textContent!==v)$(id).textContent=v}
+function draw(t){
+  frame=0
+  const p=orbit.tick((t-clock)/1000)
+  clock=t
+  const target=orbit.target
+  const da=target.yaw-p.yaw
+  const moving=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)))+Math.abs(target.pitch-p.pitch)
+    +Math.abs(target.zoom-p.zoom)+Math.abs(target.offsetX-p.offsetX)+Math.abs(target.offsetY-p.offsetY)>.00001
+  const dx=-p.offsetX*w,dy=-p.offsetY*h
+  const tx='translate3d('+dx+'px,'+dy+'px,0) scale('+p.zoom+')'
+  $('scene').style.transform=tx
+  model.style.transform='scale3d('+scale+','+scale+','+scale+') rotateX('+(-p.pitch)+'rad) rotateY('+(-p.yaw)+'rad)'
+  const depth=1-.22*Math.abs(Math.sin(p.yaw))
+  $('shadow').style.transform=tx+' scale('+scale+') translate(-165px,'+(97+Math.sin(p.pitch)*10)+'px) scale('+depth+',1)'
+  number('yaw',Math.round((p.yaw*180/Math.PI%360+360)%360)%360+'°')
+  number('pitch',Math.round(p.pitch*180/Math.PI)+'°')
+  number('zoom',p.zoom.toFixed(2)+'×')
+  const phase=orbit.held?({pinch:'双指',pan:'平移',orbit:'转动'}[eventType]||'抓住'):orbit.coasting?'滑行':moving?'缓停':'停稳'
+  number('phase',phase)
+  $('phase').toggleAttribute('data-moving',phase!=='停稳')
+  $('minus').disabled=target.zoom<=.681
+  $('plus').disabled=target.zoom>=1.949
+  if(words.active)words.update()
+  if(orbit.coasting||moving)frame=requestAnimationFrame(draw)
+}
+function size(){
+  w=stage.clientWidth;h=stage.clientHeight
+  scale=Math.min(w/485,(h-94)/338,1.68)
+  stop()
+  orbit.resize(w,h)
+  wake()
+}
+function stop(){
+  orbit.cancel()
+  candidate=false
+  eventType=''
+  clearAction()
+  stage.classList.remove('grab')
+  clock=performance.now()
+  wake()
+}
+function shutterPoint(){
+  const r=localRect(camera.button)
+  const x=(r.left+r.right)/2,y=(r.top+r.bottom)/2
+  // The physical button can leave the crop after a close zoom.
+  if(x<0||x>w||y<0||y>h)return null
+  return {x,y}
+}
+function say(kind,preview=false){
+  const cheer=kind==='cheer',song=kind==='song'
+  const text=cheer?'笑一个！':song?'哆咪嗦♪':'咔嚓！'
+  const point=shutterPoint()?shutterPoint:()=>({x:w*.5,y:h*.46})
+  words.show({id:kind,text,point,type:kind,accent:song?'#7af6de':cheer?'#ffca4e':'#ff8f5f',
+    priority:cheer?2:0,cooldown:preview?0:cheer?2500:song?650:360,announce:cheer,
+    size:47,gap:Math.max(58,60*scale),top:46,bottom:w<570?94:68})
+  if(!song&&!orbit.config.reduced&&performance.now()-flashAt>560){
+    flashAt=performance.now()
+    $('flash').animate?.([{opacity:.22},{opacity:0}],{duration:155,easing:'ease-out'})
+  }
+}
+function shutter(){
+  say(discoveries.tap('shutter')?'cheer':'splash')
+}
+function revealLap(){
+  if(document.hidden||orbit.held)return false
+  return words.show({id:'lap',once:true,type:'cheer',text:'又见面啦！',priority:2,
+    point:()=>({x:w/2,y:h*.45}),top:46,bottom:w<570?94:68,announce:true})
+}
+function resetCamera(){
+  stop()
+  discoveries.resetView()
+  learned=false
+  orbit.restore(home,false)
+  tell('视角已复位')
+  hint('视角已复位')
+  wake()
+}
+function zoom(factor){
+  clearAction()
+  orbit.zoomTo(orbit.target.zoom*factor)
+  hint()
+  wake()
+}
+function local(event){
+  const r=stage.getBoundingClientRect()
+  return [event.clientX-r.left,event.clientY-r.top]
+}
+stage.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.tools')||e.button===1)return
+  const pan=e.button===2||e.shiftKey
+  if(pan&&orbit.target.zoom<=1.005)return
+  const first=!orbit.held
+  if(!orbit.down(e.pointerId,...local(e),e.timeStamp,e.pointerType,pan))return
+  mode=e.pointerType==='touch'?'touch':'mouse'
+  candidate=first&&e.button===0&&!pan&&!!e.target.closest('#model')
+  if(!first){eventType='pinch';clearAction()}
+  stage.focus({preventScroll:true})
+  stage.setPointerCapture(e.pointerId)
+  stage.classList.add('grab')
+  hint()
+  wake()
+})
+stage.addEventListener('pointermove',e=>{
+  if(!orbit.owns(e.pointerId))return
+  const before=orbit.target.yaw
+  const gesture=orbit.move(e.pointerId,...local(e),e.timeStamp)
+  if(!gesture)return
+  if(!eventType||words.active)clearAction()
+  candidate=false
+  if(gesture==='orbit')discoveries.turn(orbit.target.yaw-before)
+  eventType=gesture
+  learned=true
+  number('hint',gesture==='pinch'?'双指捏合缩放，扭转切换方位':gesture==='pan'?'松手停在这里':'松开滑行，按住停下')
+  if(orbit.config.reduced||!orbit.config.inertia)number('hint',gesture==='orbit'?'松手停在这里':$('hint').textContent)
+  wake()
+})
+stage.addEventListener('pointerup',e=>{
+  if(!orbit.owns(e.pointerId))return
+  const action=orbit.up(e.pointerId,e.timeStamp)
+  if(action==='tap'&&candidate)shutter()
+  else if(action==='tap')discoveries.interrupt()
+  else if(action==='orbit'&&eventType==='orbit')discoveries.release(revealLap)
+  candidate=false
+  eventType=''
+  if(!orbit.held)stage.classList.remove('grab')
+  hint()
+  wake()
+})
+for(const name of ['pointercancel','lostpointercapture']){
+  stage.addEventListener(name,e=>{if(orbit.owns(e.pointerId))stop()})
+}
+stage.addEventListener('contextmenu',e=>e.preventDefault())
+stage.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey||e.target.closest('.tools'))return
+  e.preventDefault()
+  mode='mouse'
+  clearAction()
+  orbit.wheel(e.deltaY,e.deltaMode,...local(e))
+  hint()
+  wake()
+},{passive:false})
+stage.addEventListener('keydown',e=>{
+  if(e.target!==stage||e.metaKey||e.ctrlKey||e.altKey)return
+  const turn={ArrowUp:[0,.11],ArrowDown:[0,-.11],ArrowLeft:[-.16,0],ArrowRight:[.16,0]}[e.key]
+  if(!turn&&!['+','=','-','_',' ','r','R','Home'].includes(e.key))return
+  e.preventDefault()
+  mode='key'
+  if(turn){
+    stop()
+    orbit.rotate(...turn)
+    learned=true
+    hint()
+  }else if(e.key===' '){if(!e.repeat)shutter();hint()}
+  else if(['r','R','Home'].includes(e.key)){if(!e.repeat)resetCamera()}
+  else zoom('=+'.includes(e.key)?1.16:1/1.16)
+  wake()
+})
+stage.addEventListener('focus',()=>{if(stage.matches(':focus-visible')){mode='key';hint()}})
+window.addEventListener('blur',stop)
+document.addEventListener('visibilitychange',()=>{stop();hint()})
+$('plus').onclick=()=>zoom(1.16)
+$('minus').onclick=()=>zoom(1/1.16)
+$('home').onclick=resetCamera
+$('snap').onclick=shutter
+$('cheer').onclick=()=>{clearAction();say('cheer',true)}
+$('song').onclick=()=>{
+  clearAction()
+  say('song',true)
+  // Only the explicit sound button plays audio. The word remains useful when muted.
+  if(!window.AudioContext)return
+  audio ||= new AudioContext()
+  audio.resume().then(()=>{
+    for(const [i,hz] of [523.25,659.25,784].entries()){
+      const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+i*.096
+      osc.frequency.value=hz
+      gain.gain.setValueAtTime(0,t)
+      gain.gain.linearRampToValueAtTime(.045,t+.016)
+      gain.gain.exponentialRampToValueAtTime(.00001,t+.49)
+      osc.connect(gain).connect(audio.destination)
+      osc.start(t);osc.stop(t+.5)
+    }
+  }).catch(()=>{})
+}
+const knobs=['sensitivity','damping','zoomGain']
+function tune(){
+  $('params').hidden=true
+  $('copyText').textContent='复制参数'
+  clearTimeout(copyTimer)
+  for(const id of knobs){
+    const input=$(id),v=input.valueAsNumber
+    input.style.setProperty('--fill',100*(v-input.min)/(input.max-input.min)+'%')
+    orbit.config[id]=v/({sensitivity:100,damping:10,zoomGain:10000}[id])
+    const reading=id==='damping'?(v/10).toFixed(1):id==='zoomGain'?(v/10000).toFixed(4):(v/100).toFixed(2)+'×'
+    $(id+'Out').textContent=reading
+    input.setAttribute('aria-valuetext',reading)
+  }
+  orbit.config.reduced=motion.matches||$('reduced').checked
+  orbit.config.inertia=slide&&!orbit.config.reduced
+  $('inertia').checked=orbit.config.inertia
+  $('reduced').disabled=motion.matches
+  $('inertia').disabled=orbit.config.reduced
+  $('damping').disabled=!orbit.config.inertia
+  clearAction()
+  wake()
+}
+for(const id of [...knobs,'reduced'])$(id).oninput=tune
+$('inertia').oninput=()=>{slide=$('inertia').checked;tune()}
+$('copy').onclick=async()=>{
+  const {sensitivity,damping,zoomGain}=orbit.config
+  const reduced=orbit.config.reduced?'true':"matchMedia('(prefers-reduced-motion: reduce)').matches"
+  const code='createExplorableOrbit({detail:true, sensitivity:'+sensitivity+', damping:'+damping+
+    ', zoomGain:'+zoomGain+', inertia:'+slide+', reduced:'+reduced+'})'
+  clearTimeout(copyTimer)
+  try{
+    await navigator.clipboard.writeText(code)
+    $('params').hidden=true
+    $('copyText').textContent='已复制'
+    tell('已复制镜头控制器参数')
+  }catch{
+    $('params').value=code
+    $('params').hidden=false
+    $('params').focus()
+    $('params').select()
+    $('copyText').textContent='请手动复制'
+    tell('参数已选中，请手动复制')
+  }
+  copyTimer=setTimeout(()=>{$('copyText').textContent='复制参数'},2200)
+}
+function systemMotion(){
+  $('reduced').checked=motion.matches
+  tune()
+}
+motion.addEventListener?.('change',systemMotion)
+$('defaults').onclick=()=>{
+  for(const id of knobs)$(id).value=$(id).defaultValue
+  slide=true
+  systemMotion()
+  resetCamera()
+  hint('手感和视角已恢复默认')
+}
+systemMotion()
+hint()
+size()
+new ResizeObserver(size).observe(stage)
+</script>
+</body>
+</html>

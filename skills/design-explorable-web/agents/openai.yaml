@@ -1,0 +1,4 @@
+interface:
+  display_name: "场景 UI 与交互设计"
+  short_description: "从场景与动作出发，设计光影、手写提示、自由探索和发现记录"
+  default_prompt: "用 $design-explorable-web 按我的描述设计并实现 UI 和交互，让操作有即时反馈，结果可确认，退出能恢复。"

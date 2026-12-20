@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星图 · 开场和地图练习</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#080f21;color:#fff7de;font:16px/1.5 system-ui,sans-serif;overflow:hidden}
+body{background-image:radial-gradient(#8db1d547 .8px,transparent .86px);background-size:29px 29px}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;min-width:44px;min-height:44px}
+button:focus-visible{outline:2px solid #ffe198;outline-offset:4px}
+#sky{position:absolute;inset:0;background:radial-gradient(ellipse at 56% 62%,#365e77,#222446 66%,#0e1224);clip-path:circle(24vmin);display:grid;place-items:center}
+#stars,#field,#points{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wheel{position:absolute;width:33vmin;aspect-ratio:1;display:grid;place-items:center;transform:rotate(-24deg);isolation:isolate;pointer-events:none}
+#wheel:before{content:'';width:79%;height:79%;background:repeating-linear-gradient(9deg,#fff2ce39 0 4%,transparent 4% 9%),radial-gradient(at 28% 22%,#fff3cf,var(--color) 29%,#24204f 79%);box-shadow:inset 1px 0 14px #fff4cb80,0 0 30px #87e4ec26;border-radius:50%;transform:rotate(13deg)}
+#wheel:after,#rings{content:'';position:absolute;width:144%;height:37%;border:1.3vmin solid #ffe9c2;border-radius:100%}
+#wheel:after{clip-path:inset(50% 0 0)}#rings{z-index:-1}
+#start{position:fixed;top:calc(50% + 28vmin);left:50%;transform:translateX(-50%);font-size:clamp(18px,4vmin,32px);white-space:nowrap}
+#map,#close{position:absolute;top:18px;right:20px;z-index:2;border:1px solid #fff6d575;padding:0 14px}
+#marker{position:fixed;bottom:21%;left:50%;transform:translateX(-50%);background:#0b1326;padding:0 16px;font-weight:650;letter-spacing:.12em}
+#marker i{font-style:normal;display:inline-block;font-size:22px;margin-left:12px;transition:transform .2s}
+#marker:hover i{transform:scale(1.22)}
+#place{position:absolute;left:50%;top:11%;transform:translateX(-50%);font-size:clamp(26px,6vmin,49px);font-family:Georgia,serif;letter-spacing:.08em}
+#hint{position:fixed;bottom:4%;width:100%;text-align:center;font-size:14px;color:#e4e9f6}
+dialog{margin:auto;padding:0;width:94vmin;max-width:100%;max-height:100%;aspect-ratio:1;color:inherit;border:1px solid #d0e6de7a;outline-offset:-5px;outline:1px solid #bacce148;background:#091426;overflow:hidden}
+dialog::backdrop{background:#0a0b23ab}
+#close{padding:0;font-size:23px;right:12px;top:12px}
+#you,.destination{position:absolute;translate:-50% -50%;display:grid;place-items:center}
+#you{pointer-events:none;width:6.9%;aspect-ratio:1;border:2px solid #ffeaa2;border-radius:50%}
+.destination{pointer-events:auto}
+.diamond{display:block;background:#fff;outline:2px solid #14172d;width:clamp(10px,2vmin,17px);aspect-ratio:1;rotate:45deg;transition:scale .19s}
+.caption{position:absolute;left:50%;bottom:100%;transform:translate(-50%,7px);white-space:nowrap;background:#030915;color:#fff;padding:3px 9px;opacity:0;transition:.17s;pointer-events:none}
+.destination:is(.show,:focus-visible) .caption{opacity:1;transform:translate(-50%,0)}
+.destination:is(.show,:focus-visible) .diamond{scale:1.27;background:#ffe491}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<main id="sky"><canvas id="stars"></canvas><div id="wheel"><div id="rings"></div></div></main>
+<button id="start">↖ 点击启程</button>
+<strong id="place" hidden aria-live="polite"></strong>
+<button id="marker" hidden aria-label="打开星图">MAP <i aria-hidden="true">↵</i></button>
+<button id="map">星图　M</button>
+<div id="hint" hidden>方向键选星球，回车前往，Esc 收起</div>
+<dialog id="chart" aria-label="星图"><canvas id="field" width="960" height="960"></canvas><div id="you" role="img" aria-label="当前位置"></div><div id="points"></div><button id="close" aria-label="收起星图">×</button></dialog>
+<script src="scene-actions.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const sites=[
+ {id:0,title:'琥珀',at:[0,0],color:'#eb9851'},
+ {id:1,title:'远汐',at:[54,-51],color:'#0699cf'},
+ {id:2,title:'鸢尾',at:[-59,-31],color:'#9476ff'},
+ {id:3,title:'薄荷',at:[-27,59],color:'#229b8e'},
+ {id:4,title:'珊瑚',at:[51,37],color:'#f25766'}
+]
+const bounds={left:-100,right:100,back:-100,front:100}
+function cosmos(canvas,map){
+ const ctx=canvas.getContext('2d')
+ if(!map){canvas.width=innerWidth;canvas.height=innerHeight}
+ const w=canvas.width,h=canvas.height
+ let seed=7711
+ const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ for(let i=0;i<560;i++){
+  ctx.fillStyle='rgba(240,245,255,'+random()+')'
+  const k=random()*2.2;ctx.fillRect(random()*w,random()*h,k,k)
+ }
+ if(!map)return
+ for(let item of sites){
+  const p=mapPosition(...item.at,bounds),x=w*p.x,y=h*p.y
+  ctx.beginPath();ctx.arc(w/2,h/2,Math.hypot(x-w/2,y-h/2),0,Math.PI*2)
+  ctx.strokeStyle='#b4dbf45a';ctx.stroke()
+  const glow=ctx.createRadialGradient(x,y,4,x,y,107)
+  glow.addColorStop(0,item.color);glow.addColorStop(1,item.color+'00')
+  ctx.fillStyle=glow;ctx.fillRect(x-107,y-107,214,214)
+ }
+}
+cosmos($('stars'));cosmos($('field'),true)
+window.onresize=()=>cosmos($('stars'))
+let current=sites[0],state='intro',origin,previous
+const chart=$('chart'),control=bindPointMap($('points'),sites,{bounds,go:visit,accessible:it=>'前往'+it.title})
+function setPlace(it){
+ current=it;origin=mapPosition(...it.at,bounds)
+ $('wheel').style.setProperty('--color',it.color);$('place').textContent=it.title
+ $('you').style.left=origin.x*100+'%';$('you').style.top=origin.y*100+'%'
+}
+setPlace(current)
+function finish(){
+ state='world';$('sky').style.clipPath='none';$('start').hidden=true
+ $('place').hidden=$('marker').hidden=$('hint').hidden=false
+ $('marker').focus({preventScroll:true})
+}
+function begin(){
+ if(state!=='intro'||chart.open)return
+ state='opening';$('start').hidden=true
+ const start=performance.now()
+ const frame=t=>{
+  if(state!=='opening')return
+  const m=apertureAt((t-start)/980,{start:.24*Math.min(innerWidth,innerHeight),end:Math.hypot(innerWidth,innerHeight),reduced:matchMedia('(prefers-reduced-motion:reduce)').matches})
+  $('sky').style.clipPath='circle('+m.radius+'px)'
+  if(m.progress===1)finish()
+  else requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
+function reveal(){
+ if(chart.open)return
+ if(state==='opening')finish()
+ previous=document.activeElement
+ control.reset();chart.showModal();$('close').focus({preventScroll:true})
+}
+function closeChart(){
+ chart.close();control.reset()
+ if(previous&&previous!==document.body)previous.focus({preventScroll:true})
+ else $(state==='intro'?'start':'marker').focus({preventScroll:true})
+}
+function visit(item){closeChart();setPlace(item);finish()}
+$('sky').onclick=$('start').onclick=begin
+$('marker').onclick=$('map').onclick=reveal
+$('close').onclick=closeChart
+chart.oncancel=e=>{e.preventDefault();closeChart()}
+chart.onclick=e=>{if(e.target===chart){const r=chart.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeChart()}}
+document.onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+ if(e.code==='KeyM'&&!e.repeat){e.preventDefault();chart.open?closeChart():reveal();return}
+ if(chart.open){control.arrow(e,origin);return}
+ if(e.key==='Enter'&&e.target===document.body&&!e.repeat){e.preventDefault();state==='intro'?begin():reveal()}
+}
+</script></body></html>

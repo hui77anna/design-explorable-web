@@ -1,0 +1,20 @@
+{
+  "title":"铃礁湾",
+  "key":"bellreef:logbook:1",
+  "places":[
+    {"id":"home","name":"珊瑚小港","x":0,"z":21,"landZ":21,"y":3.15},
+    {"id":"arc","name":"珍珠拱门","x":0,"z":-1,"landZ":9,"y":3.85},
+    {"id":"wreck","name":"旧邮船","x":-23,"z":-16,"landZ":-5.5,"y":3.6},
+    {"id":"lab","name":"潮声研究所","x":23,"z":-10,"landZ":2,"y":4.4},
+    {"id":"jelly","name":"水母花园","x":-24,"z":16,"landZ":26,"y":4.4},
+    {"id":"ray","name":"浮翼海沟","x":6,"z":-29,"landZ":-17,"y":12.5}
+  ],
+  "notes":[
+    {"id":"chime","title":"第一声海铃","en":"RING","clue":"系在绳上的小太阳","hint":"绕开它，还是轻轻碰一下？","line":"让航道上的铜铃晃起来"},
+    {"id":"arc","title":"珍珠的眼睛","en":"HALO","clue":"海水雕出的门","hint":"拱顶下的海水格外清亮","line":"从珍珠拱门下穿过"},
+    {"id":"wreck","title":"寄给大海的信","en":"POST","clue":"沉睡的邮袋","hint":"旧船边有一只上锁的箱子","line":"用回声打开海底信箱"},
+    {"id":"jelly","title":"星光接力","en":"GLOW","clue":"会呼吸的灯","hint":"与三只不同的水母擦肩","kind":"unique","goal":3,"line":"点亮三盏水母灯"},
+    {"id":"lab","title":"有人在听","en":"ECHO","clue":"寂静的研究所","hint":"这里还收得到信号吗？","line":"收到研究所的回音"},
+    {"id":"ray","title":"与风筝并肩","en":"GLIDE","clue":"漂在头顶的风筝","hint":"在海沟上空，有翅膀掠过","line":"游到巨大的鳐鱼身旁"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+ "title":"灯具试样间",
+ "tagline":"LIGHT STUDY",
+ "theme":"plain",
+ "center":0,
+ "colors":{"plain":{"sky":"#172331","rock":"#617589","sea":"#a3ccda"}},
+ "objects":[
+  {"name":"点亮台灯","x":-5,"z":2,"type":"custom","action":"switch","parts":[
+   {"shape":"cylinder","at":[0,0.12,0],"size":[0.94,0.24,1],"color":"#213f50"},
+   {"shape":"cylinder","at":[0,1.15,0],"size":[0.08,2,1],"color":"#db9336"},
+   {"shape":"cylinder","at":[0,2.26,0],"size":[1.1,1.18,0.51],"color":"#f4bd51"}
+  ]},
+  {"name":"材料说明","x":4,"z":4,"type":"box","action":"read","text":"试样 A · 黄铜与亚麻。"}
+ ]
+}

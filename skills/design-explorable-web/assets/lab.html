@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一日光谱 · 交互调校台</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1120px,92%);background:#faf8f1;color:#212e30;font:16px/1.55 system-ui,"PingFang SC",sans-serif;padding:4vh 0}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{margin:0 0 22px}h1,h2,p{margin:0}h1,h2{font:600 clamp(27px,4vw,44px)/1.3 Georgia,"Songti SC",serif;letter-spacing:.04em}small{font:12px ui-monospace,monospace;letter-spacing:.12em}button{background:transparent;color:inherit;border:1px solid #29373a55;border-radius:40px;font:inherit;cursor:pointer;padding:10px 18px;min-height:44px}button:hover{background:#212e3010}button:focus-visible,input:focus-visible{outline:3px solid #147695;outline-offset:4px}button:active{transform:scale(.97)}
+#sky{height:clamp(360px,58vh,660px);position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(var(--top),var(--base) 63%);border-radius:5px;--size:clamp(60px,8vw,100px);--edge:max(10%,46px)}
+#sun{position:absolute;top:34%;left:50%;translate:-50% -50%;background:#fffad5;width:var(--size);aspect-ratio:1;border-radius:50%;box-shadow:0 0 60px 12px #fff4a980}#sun:after{content:'';position:absolute;inset:-7px;border:1px solid #fffadd;border-radius:50%;opacity:.55;transition:transform .18s}#sky:focus-within #sun:after,#sky:has(input:hover) #sun:after{transform:scale(1.13);opacity:1}
+#time{position:absolute;z-index:2;cursor:grab;top:34%;translate:0 -50%;left:calc(var(--edge) - var(--size)/2);width:calc(100% - var(--edge)*2 + var(--size));height:var(--size);margin:0;appearance:none;background:transparent;touch-action:pan-y pinch-zoom}#time:active{cursor:grabbing}#time::-webkit-slider-thumb{appearance:none;width:var(--size);height:var(--size);background:transparent}#time::-moz-range-thumb{width:var(--size);height:var(--size);background:transparent;border:none}#time:focus-visible{outline:none}#sky:has(:focus-visible) #sun{outline:3px solid #253c50;outline-offset:5px}
+svg{position:absolute;width:100%;height:100%;pointer-events:none}#hint{position:absolute;top:7%;left:50%;translate:-50%;white-space:nowrap;padding:7px 14px;background:#172632dc;border-radius:24px;color:#fff;font-size:14px}#read{position:absolute;bottom:5%;left:5%;color:#fff;font:clamp(28px,4vw,52px) Georgia,serif;letter-spacing:.03em;font-variant-numeric:tabular-nums}#open{position:absolute;bottom:6%;right:5%;background:#fffbed;color:#14283a;border:none;font-weight:600;transition:padding .2s}#open:hover{padding-inline:25px}
+footer{margin-top:18px}label{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}input[type=checkbox]{width:18px;height:18px;accent-color:#234b49}#note{color:#57615f;font-size:14px;max-width:42em}dialog{border:none;border-radius:8px;width:min(460px,92%);background:#faf8f1;color:inherit;padding:26px}dialog::backdrop{background:#08172b80}dialog p,dialog h2{margin-bottom:18px}dialog button{width:100%;margin-top:9px}#detail{height:130px;border-radius:5px;margin-bottom:18px}button.dark{background:#212e30;color:white} [hidden]{display:none!important}
+@media(max-width:560px){#sky{height:55svh;min-height:350px}header button,#open{font-size:14px;padding:9px 13px}footer{gap:6px}#read{bottom:7%}small{font-size:10px}body{padding-top:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none}}
+</style>
+<header><div><small>LIGHT STUDIES　/　01 — 03</small><h1>一日光谱</h1></div><button id="list">直接看作品 ↗</button></header>
+<main id="sky">
+<div id="sun"></div>
+<svg viewBox="0 0 1100 500" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="water" x2="0" y2="1"><stop stop-color="var(--base)"/><stop offset="1" stop-color="var(--far)"/></linearGradient></defs>
+<g id="hills" fill="var(--far)"><path opacity=".45" d="M-100 244 Q65 166 200 248T530 240T900 255T1260 224V345H-100Z"/><path d="M-100 186 Q52 219 125 257T280 266T516 294T790 252T990 233T1240 199V342H-100Z"/></g>
+<path fill="url(#water)" d="M0 320H1100V500H0Z"/>
+<g id="light" stroke="#fff8c9" stroke-linecap="round"></g>
+<path fill="#1d3847" opacity=".83" d="M0 239 Q124 248 219 301L333 327L0 339ZM1100 231Q1020 234 959 282T743 329L1100 334Z"/>
+<path fill="#112736" d="M0 325C167 337 176 386 328 401S666 448 821 396S988 366 1100 330V500H0Z"/>
+<path fill="#0c202b" d="M0 384Q170 351 342 417T694 451T1100 393V500H0Z"/>
+</svg>
+<input id="time" type="range" min="360" max="1140" step="5" value="720" aria-label="日照时间" aria-describedby="note">
+<div id="hint">← 拖动太阳，看看天色 →</div>
+<output id="read" aria-live="off"></output><button id="open">看《日中》</button>
+</main>
+<footer><div class="row"><label><input type="checkbox" id="lag" checked>远山余动</label><label><input type="checkbox" id="teach" checked>显示手势提示</label></div><p id="note">拖动或用 ← → 调整时间，按 Enter 看作品。关掉余动，比较远山跟随的速度。</p></footer>
+<dialog id="panel" aria-labelledby="title"><h2 id="title"></h2><div id="body"></div><button class="dark" id="back">返回展厅</button></dialog>
+<script>
+const $=s=>document.getElementById(s), slider=$('time'), panel=$('panel'), reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const art=[
+ ['初照','06:00','晨光落进山谷，远处的山脊还留着一线青色。',['#789caf','#ffd4a0','#617e87']],
+ ['日中','12:00','阳光落在水面，山影被压成细细的一道蓝。',['#559db9','#f7e8b7','#47728a']],
+ ['薄暮','19:00','余晖从山背后漫出来，湖面留下最后几笔金色。',['#463e79','#fc9062','#704e67']]
+]
+let p=0,q=0,which=1,frame=0,last=0,fromList=false,origin,remember=0
+$('light').innerHTML=Array.from({length:33},(_,i)=>{let x=Math.sin(i*17)*i*.7,w=15+i*1.4+Math.cos(i*7)*12;return '<path stroke-width="2" opacity="'+(.9-i/45)+'" d="M'+(x-w/2)+' '+(324+i*3)+'h'+w+'"/>'}).join('')
+function mix(a,b,t){return 'rgb('+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t)).join(',')+')'}
+function renderHills(){ $('hills').setAttribute('transform','translate('+((.5-q)*145)+' 0)') }
+function step(now){
+ frame=0
+ q=p+(q-p)*2**(-Math.min(.05,(now-last)/1000)/.115);last=now
+ if(Math.abs(q-p)<.0002)q=p
+ renderHills()
+ if(q!==p)frame=requestAnimationFrame(step)
+}
+function draw(snap=false){
+ const v=+slider.value;p=(v-360)/780
+ const k=v<720?0:1,t=k?(v-720)/420:(v-360)/360
+ ;['--top','--base','--far'].forEach((key,i)=>$('sky').style.setProperty(key,mix(art[k][3][i],art[k+1][3][i],t)))
+ const width=$('sky').clientWidth,edge=Math.max(width*.1,46),x=edge+p*(width-2*edge)
+ $('sun').style.left=x+'px';$('light').setAttribute('transform','translate('+x/width*1100+' 0)')
+ const clock=[Math.floor(v/60),v%60].map(x=>String(x).padStart(2,'0')).join(':')
+ $('read').textContent=clock
+ if(snap)which=v<540?0:v<930?1:2
+ else if(v<530)which=0
+ else if(v>940)which=2
+ else if((which!==0||v>550)&&(which!==2||v<920))which=1
+ const caption='看《'+art[which][0]+'》'
+ if($('open').textContent!==caption){
+  $('open').textContent=caption
+  if(!reduce.matches)$('open').animate([{transform:'scale(.95)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:210})
+ }
+ slider.setAttribute('aria-valuetext',clock+'，'+art[which][0])
+ if(snap||!$('lag').checked||reduce.matches){cancelAnimationFrame(frame);frame=0;q=p;renderHills()}
+ else if(!frame&&q!==p){last=performance.now();frame=requestAnimationFrame(step)}
+}
+function help(mode){
+ $('hint').textContent=mode==='key'?'← → 调整时间　Enter 查看':mode==='touch'?'左右滑动太阳，看看天色':'← 拖动太阳，看看天色 →'
+ $('note').textContent=mode==='touch'?'滑动太阳，轻点作品名查看。关掉余动，比较远山跟随的速度。':'拖动或用 ← → 调整时间，按 Enter 看作品。关掉余动，比较远山跟随的速度。'
+}
+let mode=matchMedia('(pointer:coarse)').matches?'touch':'mouse'
+help(mode)
+slider.onfocus=()=>{if(slider.matches(':focus-visible'))help(mode='key')}
+slider.onpointerdown=e=>help(mode=e.pointerType==='touch'?'touch':'mouse')
+slider.oninput=()=>{$('hint').hidden=true;$('teach').checked=false;draw()}
+slider.onkeydown=e=>{if(e.key==='Tab')return;help(mode='key');if(e.key==='Enter'&&!e.repeat){e.preventDefault();$('open').click()}}
+$('teach').onchange=()=>{$('hint').hidden=!$('teach').checked;help(mode)}
+$('lag').onchange=()=>draw()
+function setup(){ $('lag').checked=!reduce.matches;$('lag').disabled=reduce.matches;draw() }
+reduce.onchange=setup
+function show(){if(!panel.open){origin=fromList?$('list'):document.activeElement===slider?slider:$('open');panel.showModal()}}
+function catalog(){
+ fromList=true;$('title').textContent='作品目录';$('body').replaceChildren()
+ art.forEach(([name,h],i)=>{const btn=document.createElement('button');btn.textContent=h+'　'+name+' ↗';btn.onclick=()=>detail(i);$('body').append(btn)})
+ $('back').textContent='返回展厅';show();$('body').children[remember].focus()
+}
+function detail(i){
+ remember=i;const [name,h,desc,c]=art[i]
+ $('title').textContent=name
+ $('body').innerHTML='<div id="detail"></div><p>'+desc+'</p>'
+ $('detail').style.background='radial-gradient(circle at '+[18,50,82][i]+'% 46%,#fff9d5 0 20px,transparent 21px),linear-gradient('+c[0]+','+c[1]+' 68%,'+c[2]+' 69%)'
+ $('back').textContent=fromList?'返回目录':'返回展厅';show();$('back').focus()
+}
+$('list').onclick=()=>{remember=which;catalog()}
+$('open').onclick=()=>{fromList=false;detail(which)}
+function exit(){if(fromList&&$('detail'))catalog();else{panel.close();origin?.focus({preventScroll:true})}}
+$('back').onclick=exit;panel.oncancel=e=>{e.preventDefault();exit()}
+window.onresize=()=>draw();draw(true);setup()
+</script></html>
