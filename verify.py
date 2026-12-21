@@ -46,8 +46,10 @@ class Gallery(HTMLParser):
         self.close()
         scenes = {f"{name}/index.html" for name in builds}
         art = {f"art/{name}.jpg" for name in builds}
-        if self.links != scenes or self.images != art:
-            raise SystemExit(f"画廊入口或图片有差异 {sorted((self.links ^ scenes) | (self.images ^ art))}")
+        featured = scenes - {"tideglass/index.html"}
+        covers = art - {"art/tideglass.jpg"}
+        if self.links != featured or self.images != covers:
+            raise SystemExit(f"画廊入口或图片有差异 {sorted((self.links ^ featured) | (self.images ^ covers))}")
         for path in ["index.html", *sorted(scenes)]:
             html = (EXAMPLES / path).read_text(encoding="utf-8")
             if any(marker in html for marker in ['id="direct"', 'id="mapStudio"', 'data-menu="works"',
@@ -58,7 +60,10 @@ class Gallery(HTMLParser):
             files = html.split('<script id="files" type="application/json">', 1)[1].split("</script>", 1)[0]
             if json.loads(files)["items"] != []:
                 raise SystemExit(f"{name} 应只展示 3D 场景")
-        print(f"画廊通过，{len(scenes)} 个独立 3D 场景，{len(art)} 张场景图。")
+        cd = (EXAMPLES / "island-fm/index.html").read_text(encoding="utf-8")
+        if cd.count("data:audio/mpeg;base64,") != 1:
+            raise SystemExit("海岛 CD 需要单曲离线音源")
+        print(f"画廊通过，{len(featured)} 个精选入口，{len(scenes)} 个独立示例。")
 
 
 def main():
@@ -74,10 +79,11 @@ def main():
             run(sys.executable, "-B", path)
         elif path.suffix in {".cjs", ".mjs"}:
             run("node", path)
-    for folder in [SKILL / "assets/moonwood", EXAMPLES / "bell-reef/src", EXAMPLES / "starport/src", EXAMPLES / "tideglass/src"]:
+    for folder in [EXAMPLES / "island-fm/src", SKILL / "assets/moonwood", EXAMPLES / "bell-reef/src", EXAMPLES / "starport/src", EXAMPLES / "tideglass/src"]:
         for js in folder.glob("*.js"):
             run("node", "--check", js)
     builds = {
+        "island-fm": (EXAMPLES / "island-fm/src/build.py",),
         "tideglass": (EXAMPLES / "tideglass/src/build.py",),
         "bell-reef": (SCRIPTS / "pack-scene.py", EXAMPLES / "bell-reef/src", "--discoveries"),
         "starport": (SCRIPTS / "pack-scene.py", EXAMPLES / "starport/src"),

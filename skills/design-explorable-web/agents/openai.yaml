@@ -1,4 +1,4 @@
 interface:
-  display_name: "场景 UI 与交互设计"
-  short_description: "设计可探索的场景和交互，让文字、数字或标志成为物件里的小彩蛋"
+  display_name: "产品 UI 与 3D 交互设计"
+  short_description: "按描述设计产品界面、可直接操作的单个物件或自由探索的场景"
   default_prompt: "用 $design-explorable-web 按我的描述设计并实现 UI 和交互，让操作有即时反馈，结果可确认，退出能恢复。"

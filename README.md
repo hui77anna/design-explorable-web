@@ -1,25 +1,31 @@
 # design-explorable-web
 
-一个面向 **3D UI 和自由探索交互** 的 Codex Skill。用自己的话描述场景、物件和玩法，Codex 会把它们做成可以亲手操作的网页。你可以试试转弯时慢半拍的跟随镜头，碰一碰会让路的浮标，再翻开手写的发现记录。
+用一句话描述你要做的界面和希望用户完成的动作。可以只调现有页面上的一个控件，也可以设计一件能直接操作的 3D 产品，或做一个能自由探索的世界。
 
-**[在线试玩五个场景](https://explorable-web.github.io/)**　·　[安装与用法](#使用-skill)　·　[下载完整 ZIP](https://github.com/hui77anna/design-explorable-web/archive/refs/heads/main.zip)　·　[查看 SKILL.md](skills/design-explorable-web/SKILL.md)
+**[转动海岛 CD](https://explorable-web.github.io/island-fm/)**　·　[浏览交互画廊](https://explorable-web.github.io/)　·　[安装与用法](#使用-skill)　·　[下载完整 ZIP](https://github.com/hui77anna/design-explorable-web/archive/refs/heads/main.zip)　·　[查看 SKILL.md](skills/design-explorable-web/SKILL.md)
 
-[![风屿的开场，夜色里的木码头、帆船和浮标](examples/art/wind-isle.jpg)](https://explorable-web.github.io/)
+[![海岛 CD 的盘面上有一座灯塔、两棵椰树和一艘小帆船](examples/art/island-fm.jpg)](https://explorable-web.github.io/island-fm/)
 
-## 先从风屿出航
+## 一张 CD 就能用的播放器
 
-打开[3D UI 交互试玩页](https://explorable-web.github.io/)，点击「出发去风屿」。在支持 WebGL 2 的浏览器中可以直接游玩，无需安装 Skill。离线体验请下载完整 ZIP，解压后打开 `examples/index.html`。各场景的 `index.html` 也可以单独复制。
+[Island FM · 海盐汽水](https://explorable-web.github.io/island-fm/) 只放了一首歌。轻点 CD 播放，沿盘面拖动，顺时针前进，逆时针回退。转一圈对应 8 秒。松手时确定进度，盘面带着惯性继续转。拖空白处换个角度，滚轮或双指缩放，按 R 复位。
 
-进入[风屿](https://explorable-web.github.io/wind-isle/)后，点 **CLICK TO START**。按 W 出航，用 A、D 转向，试着斜擦一枚浮标。它会被撞开，镜头会稍晚一点跟上船头。航行中拖动可以看向身后，滚轮缩放，C 回正。
+> $design-explorable-web 只做一个海岛风的单曲播放器。一张 CD 上有立体灯塔、椰树和小帆船。拨动盘面找进度，松手带惯性。保留播放和进度条，交付独立 HTML。
 
-按 M 展开海图，选 **Piano**。靠岸后点琴键岛，拖动左侧的小岛模型，试试「晚霞」和「蓝夜」。点「继续航行」回到刚才的船位。
+换一个使用场景，也可以只指定某个细节。
 
-## 另外四站
+> $design-explorable-web 保留我的灯具详情页。只让台灯的旋钮可以拖动调光，数字、灯罩和桌面上的光斑同步变化。松手停在选定亮度，拖空白处观察灯具。
 
-| [星潮湾 · Tideglass](https://explorable-web.github.io/tideglass/) | [月萤之森 · 林间手记](https://explorable-web.github.io/moonwood/) |
+[单物件的设计与手势取舍](skills/design-explorable-web/references/product-object.md) · [CD 源码](examples/island-fm/src/) · [单文件播放器](examples/island-fm/index.html)
+
+## 四个探索场景
+
+打开[交互画廊](https://explorable-web.github.io/)即可操作。离线体验请下载完整 ZIP，解压后打开 `examples/index.html`。每个示例的 HTML 也可以单独复制。完整场景需要支持 WebGL 2 的浏览器。
+
+| [风屿 · Wind Isle](https://explorable-web.github.io/wind-isle/) | [月萤之森 · 林间手记](https://explorable-web.github.io/moonwood/) |
 | --- | --- |
-| [![风轮岛与飞艇站之间的航道](examples/art/tideglass.jpg)](https://explorable-web.github.io/tideglass/) | [![林间的扫帚和发光的小径](examples/art/moonwood.jpg)](https://explorable-web.github.io/moonwood/) |
-| 按 M 选 Skywheel。到达后打开风轮岛，切换微风和强风，观察摩天轮与风向袋。 | 骑扫帚从星菇旁掠过，去橡果树屋换一件道具。按 J 回看划掉的发现。 |
+| [![风屿的帆船与木码头](examples/art/wind-isle.jpg)](https://explorable-web.github.io/wind-isle/) | [![林间的扫帚和发光的小径](examples/art/moonwood.jpg)](https://explorable-web.github.io/moonwood/) |
+| 按 W 出航，用 A、D 转向，碰一下浮标。按 M 打开海图，选 Piano 去琴键岛。 | 骑扫帚从星菇旁掠过，去橡果树屋换一件道具。按 J 回看划掉的发现。 |
 | **[铃礁湾 · Bell Reef](https://explorable-web.github.io/bell-reef/)** | **[星环港 · Halo Station](https://explorable-web.github.io/starport/)** |
 | [![潜艇向珊瑚礁驶去](examples/art/bell-reef.jpg)](https://explorable-web.github.io/bell-reef/) | [![星环港的飞船与轨道](examples/art/starport.jpg)](https://explorable-web.github.io/starport/) |
 | 驾驶潜艇穿过拱门，轻碰浮铃，或向鱼群发出声呐。六项发现可以分几次完成。 | 驾驶飞船穿过星环，推开货箱，再从星图去维修船坞更换涂装。 |
@@ -61,7 +67,7 @@ Skill 提供设计方法、参考实现和可组合的工具。Codex 根据描�
 ## 两种海岛怎么改
 
 - **风屿**用 `--scene-only` 生成纯场景。可在[场景配置](examples/wind-isle/scene.json)中更改标题和帆船标记，保持 `items` 为空数组。琴键岛和风筝岛提供可旋转的模型及光照控制。
-- **星潮湾**沿用航行、跟随镜头和碰撞，重新设计了码头、八个地标和航道。[场景配置](examples/tideglass/src/book.json)指定标题和标记，[scenery.js](examples/tideglass/src/scenery.js)负责建模，[build.py](examples/tideglass/src/build.py)放置泊位、礁石、货箱和触发点。更换模板版本时，要重新检查接入点和泊位。
+- **[星潮湾](https://explorable-web.github.io/tideglass/)** 保留独立试玩入口，沿用航行、跟随镜头和碰撞，重新设计了码头、八个地标和航道。[场景配置](examples/tideglass/src/book.json)指定标题和标记，[scenery.js](examples/tideglass/src/scenery.js)负责建模，[build.py](examples/tideglass/src/build.py)放置泊位、礁石、货箱和触发点。更换模板版本时，要重新检查接入点和泊位。
 
 > $design-explorable-web 沿用风屿的驾驶手感，做一座水上集市。船经过时带动挂在摊位上的彩旗，停靠后可以拖动观察摊位，关闭特写后回到原船位。交付独立 HTML 和源码。
 
@@ -69,6 +75,7 @@ Skill 提供设计方法、参考实现和可组合的工具。Codex 根据描�
 
 | 示例 | 从这里开始 |
 | --- | --- |
+| 海岛 CD | [交互与渲染](examples/island-fm/src/) · [播放与进度](examples/island-fm/src/audio.js) |
 | 风屿 | [场景配置](examples/wind-isle/scene.json) · [海岛模板](skills/design-explorable-web/assets/wind-isle.html) |
 | 星潮湾 | [场景与布局](examples/tideglass/src/) |
 | 月萤之森 | [通用森林样片](skills/design-explorable-web/assets/moonwood/) · [画廊版构建](examples/moonwood/build.py) |
@@ -79,12 +86,15 @@ Skill 提供设计方法、参考实现和可组合的工具。Codex 根据描�
 
 ~~~sh
 S=skills/design-explorable-web
+python3 examples/island-fm/src/build.py -o island-fm.html
 python3 "$S/scripts/make-islands.py" examples/wind-isle/scene.json --scene-only -o wind-isle.html
 python3 examples/tideglass/src/build.py -o tideglass.html
 python3 "$S/scripts/pack-scene.py" examples/bell-reef/src --discoveries -o reef.html
 python3 examples/moonwood/build.py -o forest.html
 python3 "$S/scripts/pack-scene.py" examples/starport/src -o orbit.html
 ~~~
+
+海岛 CD 的交互拆在 [interaction.js](examples/island-fm/src/interaction.js)，立体模型和光盘反射见 [scene.js](examples/island-fm/src/scene.js)。改动音乐时替换同目录下的 `sea-salt.mp3`，一并改曲名与初始时长。播放时采用文件的实际时长。
 
 画廊版月萤之森在临时目录里装上专属门牌。需要一份没有门牌的森林时，使用 `python3 "$S/scripts/pack-scene.py" "$S/assets/moonwood" --play-ui --discoveries -o forest-base.html`。这两种构建都保留原有玩法。
 
@@ -117,6 +127,6 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory examples
 
 ## 验证
 
-`python3 verify.py` 核对五个场景入口和封面图，检查两个海岛只包含场景交互，再从源码重建五个 HTML 并逐一比对。完整检查需要本地 Python 和 Node.js，示例本身用浏览器即可打开。自动化检查覆盖镜头、物理输入、发现记录和打包，画面、手感及触屏仍需实际操作。
+`python3 verify.py` 核对首页五个入口和封面图，检查两个航行示例的内容，再重建六份 HTML 并逐一比对。星潮湾保留独立链接和源码。完整检查需要本地 Python 和 Node.js，示例本身用浏览器即可打开。自动化检查覆盖镜头、物理输入、发现记录和打包，画面、手感及触屏仍需实际操作。
 
 [海底世界怎样从零做出](docs/bell-reef.md) · [场景精度与开场](skills/design-explorable-web/references/scene-craft.md) · [自然发现记录](skills/design-explorable-web/references/discovery-book.md) · [验收清单](skills/design-explorable-web/references/acceptance.md) · [第三方组件与授权](THIRD_PARTY.md)
