@@ -46,6 +46,18 @@
 
 Skill 提供设计方法、参考实现和可组合的工具。Codex 根据描述编写新模型、场景和玩法。打包脚本负责把已写好的项目合成 HTML。把新的物件、规则或动作直接说出来即可。
 
+## 把自己的彩蛋藏进场景
+
+说出要藏的内容就行。Skill 会根据物件用途、玩家路线和现有动作选择位置与显露时机。你也可以指定藏法、难度，或要求保密。试试这些说法。
+
+> $design-explorable-web 把「见字如晤」藏在这间旧书店里。地方你选，发现时不要弹窗。
+
+> $design-explorable-web 给我的缆车站藏一个「0036」，保留两个零。想让经常坐车的人偶然发现它，别提前告诉我在哪。
+
+> $design-explorable-web 把我上传的海鸟标志藏进陶艺工坊，找个能自然露出它的动作，保留原图比例。第一次发现时记进手记。
+
+新项目默认不带示例里的个人标记。只想藏在物件上时，不需要成就系统。复用已有场景时，也可以直接说“把原来的印记换成我的”或“去掉这处彩蛋，保留原操作”。详见[选址、触发与验收](skills/design-explorable-web/references/scene-marks.md)。Three.js 项目可给打包器加 `--scene-marks`，按需内联[文字和图形贴花工具](skills/design-explorable-web/assets/scene-mark.js)。
+
 ## 两种海岛怎么改
 
 - **风屿**用 `--scene-only` 生成纯场景。可在[场景配置](examples/wind-isle/scene.json)中更改标题和帆船标记，保持 `items` 为空数组。琴键岛和风筝岛提供可旋转的模型及光照控制。
@@ -59,7 +71,7 @@ Skill 提供设计方法、参考实现和可组合的工具。Codex 根据描�
 | --- | --- |
 | 风屿 | [场景配置](examples/wind-isle/scene.json) · [海岛模板](skills/design-explorable-web/assets/wind-isle.html) |
 | 星潮湾 | [场景与布局](examples/tideglass/src/) |
-| 月萤之森 | [林间手记项目](skills/design-explorable-web/assets/moonwood/) |
+| 月萤之森 | [通用森林样片](skills/design-explorable-web/assets/moonwood/) · [画廊版构建](examples/moonwood/build.py) |
 | 铃礁湾 | [潜航项目](examples/bell-reef/src/) · [制作过程与验收](docs/bell-reef.md) |
 | 星环港 | [太空基地项目](examples/starport/src/) |
 
@@ -70,9 +82,11 @@ S=skills/design-explorable-web
 python3 "$S/scripts/make-islands.py" examples/wind-isle/scene.json --scene-only -o wind-isle.html
 python3 examples/tideglass/src/build.py -o tideglass.html
 python3 "$S/scripts/pack-scene.py" examples/bell-reef/src --discoveries -o reef.html
-python3 "$S/scripts/pack-scene.py" "$S/assets/moonwood" --play-ui --discoveries -o forest.html
+python3 examples/moonwood/build.py -o forest.html
 python3 "$S/scripts/pack-scene.py" examples/starport/src -o orbit.html
 ~~~
+
+画廊版月萤之森在临时目录里装上专属门牌。需要一份没有门牌的森林时，使用 `python3 "$S/scripts/pack-scene.py" "$S/assets/moonwood" --play-ui --discoveries -o forest-base.html`。这两种构建都保留原有玩法。
 
 以铃礁湾为例，按改动内容选择源文件。
 

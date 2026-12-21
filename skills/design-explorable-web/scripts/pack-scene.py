@@ -11,7 +11,7 @@ def read(path):
     return path.read_text(encoding='utf-8')
 
 
-def bundle(project, play_ui=False, discoveries=False):
+def bundle(project, play_ui=False, discoveries=False, scene_marks=False):
     shell = read(project / 'shell.html')
     if shell.count('@@APP@@') != 1:
         raise ValueError('Expected one @@APP@@ in a script tag')
@@ -24,6 +24,8 @@ def bundle(project, play_ui=False, discoveries=False):
             engine += '\n;' + read(assets / script)
     if discoveries:
         engine += '\n;' + read(assets / 'discovery-book.js')
+    if scene_marks:
+        engine += '\n;' + read(assets / 'scene-mark.js')
     code = '\n'.join([
         '(()=>{', 'const sys=' + data.replace('<', r'\u003c'),
         'const T=THREE,pi=Math.PI', read(assets / 'primitives.js'),
@@ -43,8 +45,10 @@ if __name__ == '__main__':
                      help='Inline createPlayAction and placeScenePrompt for custom interactions')
     cli.add_argument('--discoveries', action='store_true',
                      help='Inline createDiscoveryBook for natural discoveries and review')
+    cli.add_argument('--scene-marks', action='store_true',
+                     help='Inline createSceneMark for optional in-world text and images')
     args = cli.parse_args()
-    html = bundle(args.project, args.play_ui, args.discoveries)
+    html = bundle(args.project, args.play_ui, args.discoveries, args.scene_marks)
     with args.output.open('xb') as file:
         file.write(html)
     print(hashlib.sha256(html).hexdigest())

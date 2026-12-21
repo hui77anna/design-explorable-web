@@ -81,7 +81,7 @@ def main():
         "tideglass": (EXAMPLES / "tideglass/src/build.py",),
         "bell-reef": (SCRIPTS / "pack-scene.py", EXAMPLES / "bell-reef/src", "--discoveries"),
         "starport": (SCRIPTS / "pack-scene.py", EXAMPLES / "starport/src"),
-        "moonwood": (SCRIPTS / "pack-scene.py", SKILL / "assets/moonwood", "--play-ui", "--discoveries"),
+        "moonwood": (EXAMPLES / "moonwood/build.py",),
         "wind-isle": (SCRIPTS / "make-islands.py", EXAMPLES / "wind-isle/scene.json", "--scene-only")
     }
     Gallery().check(builds)
