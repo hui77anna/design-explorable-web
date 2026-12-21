@@ -2,26 +2,26 @@
 
 一个面向 **3D UI 和自由探索交互** 的 Codex Skill。用自己的话描述场景、物件和玩法，Codex 会把它们做成可以亲手操作的网页。你可以试试转弯时慢半拍的跟随镜头，碰一碰会让路的浮标，再翻开手写的发现记录。
 
-**[在线试玩五个场景](https://explorable-3d-ui.wzddddn77.chatgpt.site/)**　·　[安装与用法](#使用-skill)　·　[下载完整 ZIP](https://github.com/hui77anna/design-explorable-web/archive/refs/heads/main.zip)　·　[查看 SKILL.md](skills/design-explorable-web/SKILL.md)
+**[在线试玩五个场景](https://explorable-web.github.io/)**　·　[安装与用法](#使用-skill)　·　[下载完整 ZIP](https://github.com/hui77anna/design-explorable-web/archive/refs/heads/main.zip)　·　[查看 SKILL.md](skills/design-explorable-web/SKILL.md)
 
-[![风屿的开场，夜色里的木码头、帆船和浮标](examples/art/wind-isle.jpg)](https://explorable-3d-ui.wzddddn77.chatgpt.site/)
+[![风屿的开场，夜色里的木码头、帆船和浮标](examples/art/wind-isle.jpg)](https://explorable-web.github.io/)
 
 ## 先从风屿出航
 
-打开[3D UI 交互试玩页](https://explorable-3d-ui.wzddddn77.chatgpt.site/)，点击「出发去风屿」。在支持 WebGL 2 的浏览器中可以直接游玩，无需安装 Skill。离线体验请下载完整 ZIP，解压后打开 `examples/index.html`。各场景的 `index.html` 也可以单独复制。
+打开[3D UI 交互试玩页](https://explorable-web.github.io/)，点击「出发去风屿」。在支持 WebGL 2 的浏览器中可以直接游玩，无需安装 Skill。离线体验请下载完整 ZIP，解压后打开 `examples/index.html`。各场景的 `index.html` 也可以单独复制。
 
-进入[风屿](https://explorable-3d-ui.wzddddn77.chatgpt.site/wind-isle/)后，点 **CLICK TO START**。按 W 出航，用 A、D 转向，试着斜擦一枚浮标。它会被撞开，镜头会稍晚一点跟上船头。航行中拖动可以看向身后，滚轮缩放，C 回正。
+进入[风屿](https://explorable-web.github.io/wind-isle/)后，点 **CLICK TO START**。按 W 出航，用 A、D 转向，试着斜擦一枚浮标。它会被撞开，镜头会稍晚一点跟上船头。航行中拖动可以看向身后，滚轮缩放，C 回正。
 
 按 M 展开海图，选 **Piano**。靠岸后点琴键岛，拖动左侧的小岛模型，试试「晚霞」和「蓝夜」。点「继续航行」回到刚才的船位。
 
 ## 另外四站
 
-| [星潮湾 · Tideglass](https://explorable-3d-ui.wzddddn77.chatgpt.site/tideglass/) | [月萤之森 · 林间手记](https://explorable-3d-ui.wzddddn77.chatgpt.site/moonwood/) |
+| [星潮湾 · Tideglass](https://explorable-web.github.io/tideglass/) | [月萤之森 · 林间手记](https://explorable-web.github.io/moonwood/) |
 | --- | --- |
-| [![风轮岛与飞艇站之间的航道](examples/art/tideglass.jpg)](https://explorable-3d-ui.wzddddn77.chatgpt.site/tideglass/) | [![林间的扫帚和发光的小径](examples/art/moonwood.jpg)](https://explorable-3d-ui.wzddddn77.chatgpt.site/moonwood/) |
+| [![风轮岛与飞艇站之间的航道](examples/art/tideglass.jpg)](https://explorable-web.github.io/tideglass/) | [![林间的扫帚和发光的小径](examples/art/moonwood.jpg)](https://explorable-web.github.io/moonwood/) |
 | 按 M 选 Skywheel。到达后打开风轮岛，切换微风和强风，观察摩天轮与风向袋。 | 骑扫帚从星菇旁掠过，去橡果树屋换一件道具。按 J 回看划掉的发现。 |
-| **[铃礁湾 · Bell Reef](https://explorable-3d-ui.wzddddn77.chatgpt.site/bell-reef/)** | **[星环港 · Halo Station](https://explorable-3d-ui.wzddddn77.chatgpt.site/starport/)** |
-| [![潜艇向珊瑚礁驶去](examples/art/bell-reef.jpg)](https://explorable-3d-ui.wzddddn77.chatgpt.site/bell-reef/) | [![星环港的飞船与轨道](examples/art/starport.jpg)](https://explorable-3d-ui.wzddddn77.chatgpt.site/starport/) |
+| **[铃礁湾 · Bell Reef](https://explorable-web.github.io/bell-reef/)** | **[星环港 · Halo Station](https://explorable-web.github.io/starport/)** |
+| [![潜艇向珊瑚礁驶去](examples/art/bell-reef.jpg)](https://explorable-web.github.io/bell-reef/) | [![星环港的飞船与轨道](examples/art/starport.jpg)](https://explorable-web.github.io/starport/) |
 | 驾驶潜艇穿过拱门，轻碰浮铃，或向鱼群发出声呐。六项发现可以分几次完成。 | 驾驶飞船穿过星环，推开货箱，再从星图去维修船坞更换涂装。 |
 
 想看一个动作如何变成一条发现，可以在森林里穿过月门，或在海底碰响铜铃。按 J 打开手记，刷新后再走一次，看看记录是否保留、是否重复计数。星环港的状态只保留到刷新。
