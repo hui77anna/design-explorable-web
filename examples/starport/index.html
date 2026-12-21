@@ -531,8 +531,9 @@ function ship(){
   B(side,.69,.34,-.15,.149,.194,2.75,orange)
   for(let i=0;i<4;i++)B(side,1.17,.63,.38+i*.116,.41,.047,.062,black)
  }
- B(o,0,.09,1.65,1.27,.76,.52,black);B(o,0,.12,1.94,1.16,.62,.11,orange)
- badge(o,'07',0,.12,2.01,1.67,.55)
+ // Clear the curved hull (z = 2.16) so it cannot clip the tail number.
+ B(o,0,.09,1.765,1.27,.76,.75,black);B(o,0,.12,2.18,1.16,.62,.11,orange)
+ badge(o,'77',0,.12,2.25,1.67,.55)
  for(let m of paints)m.material=m.material.clone()
 }
 ship()
@@ -579,7 +580,7 @@ function habitat(){
   solid(V(k*17.8,0,-8),2.52)
  }
  B(shell,0,12.97,3.44,7.92,2.56,.73,black)
- badge(shell,'HALO   07',0,12.96,3.85,6.92,1.73)
+ badge(shell,'HALO   77',0,12.96,3.85,6.92,1.73)
  batch(shell);batch(wheel)
 }
 habitat()
@@ -589,7 +590,7 @@ function sites(){
  const pad=G(dock)
  for(let [r,y,c] of [[10,-.97,dark],[9.7,-.49,white],[9.41,-.18,black]])C(pad,0,y,0,r,.51,c,1,16)
  for(let [r,c] of [[8.76,yellow],[5.12,ice],[4.83,white]])ring(pad,0,.11,0,r,.073,c,true).rotation.x=pi/2
- badge(pad,'07',0,.14,0,10.6,3.7).rotation.x=-pi/2
+ badge(pad,'77',0,.14,0,10.6,3.7).rotation.x=-pi/2
  around(18,(a,i)=>{let b=G(pad,9.5*sin(a),0,9.5*cos(a));b.rotation.y=a;B(b,0,-.51,0,2.44,1.37,1.24,i%3?white:amber);B(b,0,-.51,.68,1.98,.2,.11,ice,true)})
  for(let k of [-1,1]){
   const hang=G(pad,k*6.2,0,-3.5)

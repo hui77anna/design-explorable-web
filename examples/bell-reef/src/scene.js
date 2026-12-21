@@ -1200,6 +1200,21 @@ for(let i of [-1,1])box(chest,0,i*.43,.68,2.23,.133,.13,'#fd9847')
 box(cap,0,.26,.64,2.21,.59,1.34,'#cd5031')
 box(cap,0,.39,1.36,.82,.54,.06,'#fff0b8')
 for(let i of [-1,1])box(cap,i*.18,.41,1.405,.48,.046,.07,'#b73329').rotation.z=i*.52
+// Airmail tag 77 is riveted to the underside. Only the real lid reveals it.
+const mailTag=G(cap,0,-.05,.716)
+mailTag.rotation.x=pi/2
+box(mailTag,0,0,0,1.82,1.04,.051,'#9b402c')
+box(mailTag,0,0,.029,1.72,.951,.02,'#fff1bf',true)
+for(const side of [-1,1]){
+ for(let i=-3;i<=3;i++){
+  box(mailTag,.214*i,side*.402,.046,.129,.072,.012,i%2?'#d13b2b':'#145178',true).rotation.z=.35
+ }
+ ball(mailTag,side*.717,0,.05,.051,.051,.021,'#bc6a26')
+ const x=side*.282, ink='#12355a'
+ box(mailTag,x,.228,.05,.445,.121,.018,ink,true)
+ box(mailTag,x+.034,-.041,.051,.139,.535,.018,ink,true).rotation.z=-.46
+}
+bake(mailTag)
 for(let i=0;i<16;i++)ball(chest,span(-.91,.91),.51,span(-.47,.47),.21,.13,.24,'#ffdf62',true)
 const chestGlow=glow(chest,0,.62,.41,4.7,'#ffbb54',.22)
 solid(-20.45,-10,1.09,-3,chest.position.y+1)
