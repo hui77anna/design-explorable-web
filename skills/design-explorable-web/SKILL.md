@@ -1,52 +1,72 @@
 ---
 name: design-explorable-web
-description: 设计、实现和验证产品 UI 风格与交互、单个可操控的 3D 物件、可探索网页及游戏界面。可只改现有界面的拖动、惯性、反馈或过渡。按自然语言描述制作 3D 场景、光影、手写提示、开场、操控、HUD、菜单和发现记录。用户想藏一句话、数字、署名或图形标志时，结合场景选择物件和触发方式，做成自然的小彩蛋。适用于产品、作品集、互动展陈和可玩网页，可从零制作独立 HTML 或改造已有 DOM、Canvas、Three.js 项目。普通静态排版无需使用。
+description: Design, implement or review web UI that responds to direct manipulation. Use for tactile product controls, draggable 3D objects, interactive portfolios, explorable scenes and browser games. Covers inertia, orbit and follow cameras, contextual hints, hidden details and saved discoveries in DOM, Canvas or Three.js projects.
 ---
 
-# 产品 UI、单物件与场景交互设计
+# Explorable Web
 
-围绕使用者下一步要做的事设计界面。让人看懂能做什么，动手时感到响应，结束后能确认结果，并知道如何继续或返回。只调研时给出证据和建议，制作或修改时再接入工程，发布另按授权。
+Start with one sentence about the user's action and its consequence. *Turn the dimmer and the desk brightens. Release it and the chosen brightness holds.* That sentence determines the input, visible feedback, committed value and test.
 
-## 从交互任务选择实现
+## Choose the scope
 
-**按用户描述确定范围。** 接受一句话、口语描述和已有设计，保留用户指定的视觉、规则、品牌和项目结构。示例、动作名、键位和渲染技术都可替换。不要要求选择题材、填写配置或先打开编辑器。
+Work from the brief in the user's language. Respect the existing art direction, data, routes, controls and technology. If asked to investigate, report evidence and proposed changes. If asked to build, implement and exercise the result. Keep publishing separate from local prototyping.
 
-- **只做 UI 风格、交互或一个物件**时，读[把产品操作做在物件上](references/product-object.md)。先找出用户要改变的值，再选择跟手、滑行或停值。让画风体现在材质、光影和局部提示里。用户说“只要一张 CD”时，围绕盘面完成动作即可，保留指定细节，省去外围设备和多余流程。其他产品按各自功能设计。
-- **产品、作品集与展陈**保留不玩也能完成的路径。作品集首屏可直接看作品，列表与场景共用 ID、详情和链接。图形不可用时仍可浏览。已有页面只优化交互时沿用原布局和技术栈。
-- **想要游戏感、游戏 UI 或可玩体验**时，读[从玩法设计界面与反馈](references/play-ui.md)。只要操作手感时保留原业务规则。已有玩法时读取真实状态。要做游戏时把用户描述的规则写成可玩的循环，按需补写新机制。自由探索可一直进行，无需强加胜负、任务、积分、开场或音效。
-- **需要新场景**时，结合上述目标[根据描述直接创作](references/free-scene.md)。从任务推导空间、模型、移动方式和界面，缺的能力在项目里编写。用户要求只用本 Skill 验证时，从空目录开始，先验证再升级，分别说明复用和新写的部分。
-- **新建可探索的 3D 体验**时，默认按[画风、材质、光影与开场分镜](references/scene-craft.md)和[中英文手写排版](references/typography.md)制作。先定近景主角和真实动作，再推演世界展开、抵达、细看与返回。对照[《林间手记》源文件](assets/moonwood/scene.json)的制作精度，新题材重做结构、光源、构图、交互细节和语言。既有设计或明确的新风格优先。
-- **把文字、数字或标志藏进场景**。用户只说要藏什么也够。读[让物件自己露出彩蛋](references/scene-marks.md)，从真实物件、日常用途和玩家本来就会做的动作里选位置与显露时机。保留原文和图形，尊重指定的藏法。默认安静、可错过，不加弹窗、任务或进度。新项目不继承样例或上次的署名。换内容和撤下后都要复测。
-- **自由探索、成就、完成划线和进度回看**时，读[从自然动作到发现记录](references/discovery-book.md)。可玩探索默认设计符合主题的偶然发现，允许跳过，不强加顺序。先有世界响应，再按真实结果记一次，短笺写出并划过动作，可从常驻入口回看，刷新静默恢复。只要安静浏览或瞬时提示时省去多余界面。核对预览时分开报告现场反应、记录、回看和恢复的证据。
-- **复用现成工具**。只有明确要页面内搭建或配置场景时才用[场景编辑器](references/world.md)。其中的类型列表只约束这份编辑器。明确要复用《风屿》或给该模板换内容时用[海岛生成器](references/islands.md)。单独提到题材、物件、玩法或同类画风时，按本次设定从下文取用相关技术。
+| The user wants | Start here | Keep in scope |
+| --- | --- | --- |
+| A better gesture or a new look for an existing UI | [Product controls](references/product-object.md) | Change the requested surfaces. Preserve business rules and the original way to complete the task. |
+| One interactive object | [Product controls](references/product-object.md) and [motion](references/motion.md) | Put the function on the object. Choose whether release should stop, snap or coast. Leave room to inspect it. |
+| A portfolio or exhibition | [Spatial navigation](references/spatial-sequence.md) | Offer direct access to the work. Share IDs, links and detail views across scene and list. Keep content accessible if rendering fails. |
+| A new place to explore | [Original scenes](references/free-scene.md) and [scene craft](references/scene-craft.md) | Derive landmarks, movement, materials, light and one memorable interaction from the brief. Write new geometry and behavior as needed. |
+| Game UI or a playable loop | [Play and feedback](references/play-ui.md) | Bind UI to real game state. For a new game, implement the rules, including failure, retry and return. Let open exploration remain optional and unhurried. |
 
-## 按当前任务取用
+Use only the relevant references. The examples illustrate a standard of finish. Choose fresh subjects, objects, controls, copy and composition for each brief. A genre, a product or a visual reference alone never selects a template.
 
-- **游戏化控件与提示**。物件上表现真实变化，物件旁提示当前动作，屏幕 HUD 只保留持续决策需要的信息，复杂选择进入可取消的菜单。按需复用[动作预览与提交](assets/play-action.js)和[提示避让](assets/prompt-placement.js)，使用方式见[玩法与界面](references/play-ui.md)。
-- **开场、MAP 和自定义体验**。先让人认得自己控制的东西，再围绕同一主体揭开世界。靠近或指向物件时分步显示动作名与当前可用的按键。地图单独展开，默认显示位置与标记，指向再读地名。只保留一套坐标、一个动作出口。阅读[从开场到选点、定制和返回](references/spatial-sequence.md)，复用[开场曲线、热点选择与地图按键](assets/scene-actions.js)。在[地图练习页](assets/scene-lab.html)试按 M、方向键、回车与 Esc。
-- **自由拖动切换 3D 视角**。浏览时允许从场景、展品或名称上按住拖动，左右环绕、上下俯仰，松手缓停，新手势立即接管。把导航、点选和转镜头分开。「特写」只负责推近。按[《风屿》的手感与缩放](references/orbit.md)调校，可复用[镜头控制器](assets/orbit.js)。
-- **驾驶时方向难辨**。键盘和摇杆按载具自身的前后左右控制。让载具先转，镜头带阻尼跟上。行驶中也允许拖动环顾、俯仰和缩放，手势不改航线。松手后短暂停留再回正，也可保持角度至手动复位。参照[驾驶和环顾如何切换](references/helm.md)与[跟随控制器](assets/helm.mjs)，验证倒退、急转、碰撞和传送后的首个动作。
-- **撞倒、推走和绕到物件背后**。在第一次直行的路线上安排可碰到的物件。轻碰、侧擦、加速冲撞的结果应有差别。由物件的固定方式决定回弹或留在新位置。保留地形，用局部轮廓找回被挡住的主角。见[物件接触与镜头遮挡](references/physical-contacts.md)。
-- **操作提示和瞬时文字特效**。默认静音，提示只写当前可做的动作。一次性的动作反应与持久发现分别设计，按需求选择。仅出现短字无法证明已记入手记。只响应实际动作，信息优先于庆祝。读[情境文案](references/prompts.md)和[物件旁的文字特效](references/word-effects.md)，需要逐字弹跳、音符或弧形回信时取用[文字组件](assets/word-pop.js)。不把彩蛋设成访问门槛。
-- **想比较手感或看成品**。打开[三维调校台](assets/orbit-lab.html)，拖动、快甩、反向、放大、连点，切换惯性与减少动态效果。保留同目录两个 JS，单文件交付时把它们内联。调校台的视觉、文案、数值都可换。
+## Build one complete interaction
 
-## 设计次序
+1. **Make the target legible.** Compose the opening around the thing the visitor can operate. Show a short cue at the point of action. Use the active input's wording, retire the cue after success and keep a way to recover help.
+2. **Assign each gesture once.** Decide on press whether it belongs to a control, the camera or the page. Reflect movement at the next paint. Separate a tap from a drag and release capture on cancellation. Preserve ordinary scrolling outside the active surface.
+3. **Show the result where it happens.** Use a real value, object response or changed destination. Give a preview a clear commit and cancel path. Route keyboard, pointer, touch and ordinary controls through the same state changes. Let new input interrupt settling immediately.
+4. **Return in context.** Preserve focus, selection, position, zoom and reading position when appropriate. Clear held input and stale callbacks on blur or interruption. Test a quick reversal and a second action before adding more targets.
 
-1. 用一句话描述因果关系。例如「拖动时间刻度，天色随手变化，在喜欢的时刻打开对应摄影集」。选一个和内容相关的动作，按规则设计可逆预览、取消或重试。移除装饰后因果仍应成立。为已有项目加玩法时保留原来的主角与世界设定。分析参考时提取操作与反馈的因果关系，独立绘制地图、模型、标记与文字。
-2. 先做一个完整动作，走完一次 **操作 → 立即反馈 → 明确结果 → 返回恢复**。记录每步的输入所有者、反馈、可取消动作、结果和退出后保留的数据。用邻近目标或竞争手势检查误触、抢焦和丢失焦点，再扩充体验。
-3. [按输入和镜头分别调校](references/motion.md)。直接操纵量紧随输入，重量放在松手、环境响应和镜头上。允许新输入马上接管。需要真实遮挡和碰撞才引入三维物理。
-4. [逐状态写提示](references/prompts.md)。给出显示条件、锚点、各设备实际文案、撤下条件和失败处理。远看能发现，近看知道做什么，操作后知道发生了什么。让第一次成功结束教学。
-5. [按清单验收](references/acceptance.md)。交付时说明实测环境、未测设备和具体遗留问题。不要把动画时长当输入延迟，也不要把源码中的目标当实测帧率。
+## Add the details the brief calls for
 
-研究参考时看[实站观察和固定版本源码](references/study.md)。需要比较一维拖动时打开[时间轴调校台](assets/lab.html)，拖动太阳，切换余动与提示，试试快速反向和关闭详情。此例只演示交互，视觉、题材和参数可换。
+### Movement and physical response
 
+- For [free inspection](references/orbit.md), allow horizontal orbit, vertical pitch, wheel and pinch zoom. Start a drag on a label or model when it has no competing control. Keep close-up, selection and camera movement separate. See [orbit.js](assets/orbit.js).
+- For [driving or flight](references/helm.md), steer in vehicle space. Let the vehicle turn first and damp camera follow. Allow manual look and zoom while moving, then hold briefly before easing back or waiting for recenter. Check reverse, tight turns, impact and teleport. See [helm.mjs](assets/helm.mjs).
+- For [physical contact](references/physical-contacts.md), put a reachable object on the first route. Differentiate glancing contact, a nudge and a direct hit. Let a tether pull back or a loose object drift away. Keep terrain visible when it hides the subject.
+- For an [opening, map or custom action](references/spatial-sequence.md), reveal the world around the same subject. Project map markers from one coordinate system. Let preview, confirmation and cancellation share an action handler. See [scene-actions.js](assets/scene-actions.js), [play-action.js](assets/play-action.js) and the [map lab](assets/scene-lab.html).
 
-## 校准一份新场景
+### Art direction and language
 
-在 Skill 目录用 `python3 scripts/pack-scene.py assets/moonwood --play-ui --discoveries -o /tmp/moonwood-reference.html` 生成离线样片，输出路径需空闲。查看开场、首次操作、地图远端、背光近景和两种手记。英文看起飞提示，中文看新版 Esc「飞行手记」，发现记录按 J。看[实测路线和可移植边界](references/discovery-book.md)。可直接用[记录模块](assets/discovery-book.js)及[字库裁剪脚本](scripts/embed-hanzi.py)。已有工程按原技术栈接入，不必切换打包器。
+- For a new 3D experience, check silhouette, material response, cast and contact shadows, depth and landmarks both close up and in motion. Save fine detail for reachable surfaces. Start with the [lighting and staging guide](references/scene-craft.md) and [bilingual lettering](references/typography.md). Use handwriting for a few expressive words and legible type for precise values and longer text. Check actual glyphs at phone size.
+- Anchor [prompts](references/prompts.md) beside the current target. Avoid covering fingers, controls or the subject with [prompt placement](assets/prompt-placement.js). Keep optional effects silent by default. Trigger [brief lettering effects](references/word-effects.md) from an actual action with [word-pop.js](assets/word-pop.js).
+- When studying a reference, extract the relationship between input, feedback and result. Develop original models, maps, marks and text. Distinguish observed behavior from implementation guesses in [research notes](references/study.md).
 
-换题材时用新动作写一个反例，例如「镜头穿过去、主体没穿过」，让它保持未完成。把新场景开场、运动中、抵达后和窄屏手记并排检查。提取精度和反馈关系，不让题材、色值、界面布局和玩法变成固定菜单。
+### Secrets and discoveries
 
-## 快速自查
+- **A hidden detail** can be a phrase, number, signature or supplied mark. Preserve spelling, leading zeroes and proportions. Choose a plausible surface and a routine action that reveals it. Keep it quiet and optional unless the brief calls for a record. Recheck replacement and removal. Leave sample identities out of new work. See [placement and reveal](references/scene-marks.md) and [scene-mark.js](assets/scene-mark.js).
+- **A lasting discovery** starts with a verifiable event in the world. React locally, record once, write and strike through the completed action, then offer a journal that reopens and restores silently after reload. For playful exploration, let these happen in any order. Omit the log for simple inspection or a transient effect. Verify the response, record, revisit and reload separately. See [discovery design](references/discovery-book.md) and [discovery-book.js](assets/discovery-book.js).
 
-只检查本次使用的模块。游戏化动作和提示避让运行 `node scripts/check-play.cjs` 与 `node scripts/check-placement.cjs`。开场和地图用 `node scripts/check-scene.cjs`，姿态与惯性用 `node scripts/check-orbit.cjs`，驾驶用 `node scripts/check-helm.mjs`，瞬时文字触发用 `node scripts/check-discoveries.cjs`，发现记录用 `node scripts/check-book.cjs`。场景编辑器和海岛模板分别运行 `python3 scripts/check-world.py` 和 `python3 scripts/check-islands.py`。逻辑通过后仍需在真实页面走完操作路径。将示例用于独立 HTML 时内联它引用的脚本。
+## Reuse and verify
+
+Use the [world editor](references/world.md) for explicit in-page authoring requests and the [island generator](references/islands.md) for explicit Wind Isle adaptations. The [island art notes](references/island-style.md) are optional. For a skill-only trial, start in an empty directory, test before revising the skill and report which tools were reused and what was newly written.
+
+For calibration, compare the [drag lab](assets/lab.html) and [orbit lab](assets/orbit-lab.html). To inspect a finished reference, run this in the skill folder with an unused output path.
+
+~~~sh
+python3 scripts/pack-scene.py assets/moonwood --play-ui --discoveries -o moonwood-reference.html
+~~~
+
+Compare the opening, first movement, a distant landmark, a backlit close-up and the journal on a narrow screen. Press `J` for discoveries and `Esc` for flight notes. Update the [font subset](scripts/embed-hanzi.py) after changing Chinese copy. For a single-file delivery, inline dependencies and test the file offline.
+
+Run checks for the parts you used from this folder.
+
+| Area | Commands |
+| --- | --- |
+| Actions, prompts and map | `node scripts/check-play.cjs` · `node scripts/check-placement.cjs` · `node scripts/check-scene.cjs` |
+| Camera and steering | `node scripts/check-orbit.cjs` · `node scripts/check-helm.mjs` |
+| Effects, marks and journal | `node scripts/check-discoveries.cjs` · `node scripts/check-scene-marks.cjs` · `node scripts/check-book.cjs` |
+| Editor and generator | `python3 scripts/check-world.py` · `python3 scripts/check-islands.py` |
+
+Finish in the actual browser with the relevant [acceptance checks](references/acceptance.md). Try a near miss such as the camera crossing a gate while the player stays outside. Verify keyboard access, reduced motion, narrow layouts and recovery after interruption. Report what ran, observed results, untested devices and remaining issues. Claim latency or frame rates only from measurements.

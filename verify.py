@@ -13,6 +13,9 @@ ROOT = Path(__file__).resolve().parent
 SKILL = ROOT / "skills" / "design-explorable-web"
 SCRIPTS = SKILL / "scripts"
 EXAMPLES = ROOT / "examples"
+FEATURED = ("island-fm", "wind-isle", "moonwood", "bell-reef")
+SITE = "https://explorable-web.github.io/"
+REPO = "https://github.com/hui77anna/design-explorable-web"
 
 
 def run(*args):
@@ -20,36 +23,60 @@ def run(*args):
 
 
 class Gallery(HTMLParser):
-    """Check the offline gallery and scene-only navigation and artwork."""
+    """Validate one link and matching cover per selection plus the skill link."""
 
     def __init__(self):
         super().__init__()
-        self.links = set()
-        self.images = set()
+        self.links = []
+        self.images = []
+        self.current = None
+        self.repo_links = 0
 
     def handle_starttag(self, tag, attrs):
         if tag not in ("a", "img"):
             return
         name = dict(attrs).get("href" if tag == "a" else "src", "")
+        if tag == "a" and name == REPO:
+            self.repo_links += 1
+            return
         target = (EXAMPLES / name).resolve()
         if EXAMPLES not in target.parents or not target.is_file():
             raise SystemExit(f"示例页引用无效 {name}")
         if tag == "img":
             if not target.read_bytes().startswith(b"\xff\xd8"):
                 raise SystemExit(f"场景图需要 JPEG 文件 {name}")
-            self.images.add(name)
+            if not self.current or name != f"art/{Path(self.current).parent.name}.jpg":
+                raise SystemExit(f"Cover {name} does not match {self.current}")
+            self.images.append(name)
         else:
-            self.links.add(name)
+            self.current = name
+            self.links.append(name)
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self.current = None
+
+    def check_readmes(self):
+        for filename in ("README.md", "README.zh-CN.md"):
+            doc = (ROOT / filename).read_text(encoding="utf-8")
+            gallery = SITE + ("?lang=zh" if filename == "README.zh-CN.md" else "")
+            urls = re.findall(r"\]\((https?://[^)\s]+)\)", doc)
+            expected = {gallery, *(f"{SITE}{name}/" for name in FEATURED)}
+            if set(urls) != expected:
+                raise SystemExit(f"{filename} has unexpected or missing destinations: {set(urls) ^ expected}")
+            images = re.findall(r"\[!\[[^\]]*\]\(([^)]*)\)\]\(([^)]*)\)", doc)
+            if images != [(f"examples/art/{name}.jpg", f"{SITE}{name}/") for name in FEATURED]:
+                raise SystemExit(f"{filename} artwork or links are out of sync with the gallery")
 
     def check(self, builds):
         self.feed((EXAMPLES / "index.html").read_text(encoding="utf-8"))
         self.close()
         scenes = {f"{name}/index.html" for name in builds}
-        art = {f"art/{name}.jpg" for name in builds}
-        featured = scenes - {"tideglass/index.html"}
-        covers = art - {"art/tideglass.jpg"}
-        if self.links != featured or self.images != covers:
-            raise SystemExit(f"画廊入口或图片有差异 {sorted((self.links ^ featured) | (self.images ^ covers))}")
+        featured = [f"{name}/index.html" for name in FEATURED]
+        covers = [f"art/{name}.jpg" for name in FEATURED]
+        if not set(featured) <= scenes or self.links != featured or self.images != covers or self.repo_links != 1:
+            raise SystemExit(f"Check gallery selection, artwork and source link: {self.links}, {self.images}")
+        self.check_readmes()
         for path in ["index.html", *sorted(scenes)]:
             html = (EXAMPLES / path).read_text(encoding="utf-8")
             if any(marker in html for marker in ['id="direct"', 'id="mapStudio"', 'data-menu="works"',

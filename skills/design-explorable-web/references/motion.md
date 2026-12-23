@@ -1,37 +1,38 @@
-# 手感调校
+# Motion and input
 
-以下数值是试调起点，单位为 CSS 像素、秒或世界单位，按对象尺度和设备实测修改。先关掉特效测试。需要《风屿》式三维环绕时，优先用[双轴镜头参数和手势规则](orbit.md)，下文的通用拖动示例另有适用场景。
+Use the values here as starting points, in CSS pixels, seconds or world units. Tune on the target hardware, initially with effects off. For a two-axis 3D camera start with [orbit](orbit.md).
 
-## 谁拥有这次输入
+## Decide who receives input
 
-- 点选物件用原生按钮，连续值优先原生 range。普通页面横向手势区用 touch-action: pan-y pinch-zoom，保留纵向滚动。全屏双轴探索才考虑局部 none，并提供可退出的等价控件。
-- 自定义拖动在按下记录 pointerId、起点、抓取偏移和原值，立即给按压反馈，捕获指针。移动超过约 6 px（触屏可试 10 px）才判为拖动，跨线后用起点总位移计算。纵向意图交给页面。一次拖动结束不得又打开详情。第二指接管缩放时取消点选、重建双指中心和距离基准，松开一指后重新定基准。
-- pointercancel、lostpointercapture 只释放对应的手势，取消浏览手势时仍允许另一个指针操舵。窗口失焦、切后台或打开模态时释放所有按键、捕获与速度，清除悬停、延时和高亮。取消不产生提交。恢复时重置时钟，输入框不抢快捷键。
-- 角色能沿平面任意平移时，触摸摇杆可用 r=clamp((距离−内圈)/(外圈−内圈),0,1)，零距离直接归零。方向投影到相机地面基底，合成向量长度限制为 1。驾驶时改用[前进量与转向量](helm.md)，直接操控车头或船头，避免镜头反过来影响方向。按键用按下和松开维护集合，连续动作逐帧读，离散操作过滤 repeat。按真实输入切换设备提示。
+- Prefer buttons for discrete choices and a native range for continuous values. In a scrolling page, give a horizontal gesture area `touch-action: pan-y pinch-zoom`. Reserve local `none` for surfaces that own both axes. Keep an accessible way out.
+- On press, capture the pointer and store its ID, start, grab offset and original value. Show contact immediately. Try 6 px of travel to distinguish a drag from a tap, or 10 px on touch. Count the whole displacement once the threshold is crossed. Respect vertical page scrolling. Suppress activation after dragging. When a second finger takes over, invalidate the tap and rebase pinch center and distance. Rebase again when it leaves.
+- On `pointercancel` or `lostpointercapture` release only the matching gesture. Another pointer may still be steering. On blur, tab suspension or a blocking modal, release keys and captures and clear velocity, hover, timers and highlights. A cancellation cannot commit. Reset the clock on return. Let text fields own their shortcuts.
+- For free translation, map joystick radius with `clamp((distance - inner) / (outer - inner), 0, 1)`. Treat the center as zero. Project onto camera-aligned ground axes and cap the combined magnitude at one. For a vehicle use [throttle and steering](helm.md) in vehicle space. Maintain pressed keys for continuous motion and ignore repeats for discrete actions. Switch hints on actual device use.
 
-## 让手、物体和镜头各走各的时间
+## Separate direct control, inertia and camera follow
 
-直接拖动保持抓取点在指尖。数值选择器松手就停。可滑行的自由物件才用最近约 80 ms 样本估算释放速度，停住再松开应为零。镜头可略慢，装饰最慢。避免输入、主体、镜头连续三次缓动。
+Keep the grabbed point under the pointer. Exact selections stop on release. Estimate coast only for free movement, using about 80 ms of recent samples and zero velocity after a hold. Allow the camera and secondary motion to settle independently. Stacking eased input, subject and camera creates lag.
 
 ~~~js
-// dt 为秒。半衰期 h 表示误差减半所需时间。
-const follow = (x, goal, h, dt) =>
-  h <= 0 ? goal : goal + (x - goal) * 2 ** (-dt / h)
+// dt and halfLife are seconds. A half-life halves the remaining error.
+const follow = (x, goal, halfLife, dt) =>
+  halfLife <= 0 ? goal : goal + (x - goal) * 2 ** (-dt / halfLife)
+
 function coast(x, v, dt, k = 9) {
   const decay = Math.exp(-k * dt)
   return [x + v * (1 - decay) / k, v * decay]
 }
 ~~~
 
-- 在 requestAnimationFrame 里先读取意图，再更新模拟、视角、目标选择，最后绘制和定位文字。dt 可限到 0.05 秒避免卡顿后跃迁。物理碰撞若对步长敏感，试 1/60 秒固定步、每帧最多 3 次，插值绘制，超额时间丢弃。不要给每次 move 新建补间。
-- 键盘驱动移动可先试起步半衰期 70 ms、刹停 45 ms、反向 30 ms。碰边清除向外速度，保留切向。手指重新按住立即取消滑行。碰撞用法向相对速度控制形变、声量或碎屑，持续接触设冷却。安静模式仍需可见反馈。
-- 跟随目标 = 主体位置 + 限幅的速度前瞻（先试 0.12 秒、上限 12% 视宽）。跟随半衰期可试 80–140 ms。手动看别处时暂停自动回正。行驶中松手先短暂停留再跟回，停住时保留角度到下一次移动。将手动缩放与速度附加量分开存，低速时附加量平滑归零。晕动时先去滚转、自动拉远和视差。
-- 特写用一个可取消的进度混合两套视角，位置 lerp，朝向 quaternion.slerp。中途退出从当前画面接续，取消旧回调。普通详情过渡先试 180–320 ms。减少动态效果时直接切换，保留焦点轮廓、结果和文字。
+- In one animation loop read intent, simulate motion, update the camera, resolve targets, draw and position text. Cap `dt` near 0.05 s to avoid jumps. For collision-sensitive motion try a 1/60 s fixed step with up to three steps per frame, discard excess time and interpolate rendering. Avoid starting a tween for every move event.
+- For key-driven movement try half-lives of 70 ms to start, 45 ms to brake and 30 ms to reverse. At a boundary remove outward velocity and retain tangential movement. Cancel coast on contact with a new pointer. Drive impact effects from relative normal speed, with a cooldown during sustained contact. Make impacts readable when muted.
+- For follow, start at the subject position plus 0.12 s of velocity, capped at 12% of the view width, and try an 80–140 ms half-life. Suspend recentering during manual look. Hold briefly after release while driving. When stopped, keep the manual angle until movement resumes. Store user zoom separately from temporary speed effects. To reduce dizziness, first remove roll, automatic pullback and parallax.
+- Use one interruptible progress value for close-ups. Interpolate position and slerp orientation. Resume from the current frame when interrupted and invalidate stale callbacks. Try 180–320 ms for an ordinary detail transition. With reduced motion, go directly to the result and preserve focus and text.
 
-## 热点与恢复
+## Hotspots and return
 
-用稳定 ID 串联画面、列表和详情。键盘焦点或明确点选优先于自动接近；鼠标静止时不要因镜头经过而抢走键盘目标。距离判定可先取进入半径 R、退出 1.2R，竞争目标明显更近（例如 0.8 倍）才切换，显式指向立即切换。每次只展开一个自动提示。对象隐藏、卸载或被遮挡时清除命中和旧回调。
+Connect the scene, list and detail view with stable IDs. Give explicit selection and keyboard focus priority over automatic proximity. A stationary pointer must not steal keyboard focus as the camera moves. Try entering at radius R and exiting at 1.2 R. Switch when a rival is appreciably nearer, such as 0.8 times the distance, or immediately on explicit input. Show one automatic prompt at a time. Drop hits and callbacks for targets that disappear or become occluded.
 
-三维文字锚点在相机更新后投影到 NDC，先排除相机背面和视锥外的点，再按 canvas 的 CSS 边界换算到屏幕，避免重复乘 DPR。标签可左右翻转，避开安全区。被遮挡时隐藏自动标签，保留列表。相机静止、对象也静止时跳过重复检测；镜头变动、窗口调整、传送后强制重测。
+Project anchors after the camera update. Reject targets behind the camera and outside the view frustum. Convert normalized device coordinates to the canvas's CSS bounds once. Avoid applying device pixel ratio twice. Flip labels around safe areas and hide occluded automatic labels. Keep the list accessible. Recalculate after camera movement, resize or teleport. Skip redundant work while still.
 
-打开前保存来源、选中 ID、位置、朝向、缩放、列表滚动和焦点。详情获得焦点，背景 inert。关闭和浏览器返回走同一恢复函数，避免重复 pushState；深链无站内来源时回列表。恢复静态位置，速度清零，重算热点，焦点返回来源且 preventScroll。已读与收藏独立保存。快速开关时用递增版本号丢弃过期请求和动画回调。
+Before opening a detail view, save its source, selection ID, position, orientation, zoom, list scroll and focus. Move focus into the dialog and make the background inert. Share one restore function between Close and Back. Avoid duplicate history entries and provide a list destination for direct links. Restore the pose with zero velocity, recalculate targets and refocus the trigger with `preventScroll`. Store read and saved status separately. Use a generation counter to discard stale network and animation completions.

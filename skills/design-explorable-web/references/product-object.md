@@ -1,35 +1,36 @@
-# 把产品操作做在物件上
+# One object, one useful action
 
-从用户的动词决定做到哪一层。只要调现有 UI 时，保留原有业务、布局、路由和数据契约，在指定部位改触感、状态或视觉。只要一个可操作物件时，让它承担主要功能。只有要求移动探索、地标或游戏循环时才展开世界。
+Start with the value that should change. Share that value across the model, standard controls, keyboard input and accessible feedback. For a visual adjustment, preserve the rest of the page, routing and data flow. A theme can live in the materials, a small detail and a single cue.
 
-## 让物件的动作有用
+## Decide what happens on release
 
-把用户最在意的动作和产品里会改变的值对应起来。对同一个动作，物件、普通控件、键盘和读屏反馈共用状态。外观、环境和玩法分别判断，海岛风可以只体现在盘面折光、微缩物件、光色和一道手写短提示上。
-
-| 请求 | 拖动时 | 松手后 | 另一个入口 |
+| Intent | During the gesture | On release | Equivalent control |
 | --- | --- | --- | --- |
-| 转动光盘找一段音乐 | 盘面贴手转，显示候选时间 | 从选定时刻继续，盘面余转不再移动进度 | 进度条与键盘 |
-| 旋转台灯的调光旋钮 | 亮度、刻度、数值同步变化 | 准确停在所选亮度，灯罩反光可缓变 | 可聚焦的亮度滑杆 |
-| 摆弄相机切换胶片 | 拇指轮转动，取景器预览色调 | 吸附最近的有效档位，确认一次 | 直接选择胶片 |
-| 只想旋转观察一把椅子 | 抓住模型改变视角 | 镜头平稳收尾，配置不变 | 视角复位 |
+| Find a passage in a song | The disc follows the finger and previews the time. | Commit the time once. Let the surface coast independently. Resume only if it was playing. | Seek bar and keyboard |
+| Set a lamp's brightness | The dial, value and pool of light agree. | Hold the exact value. A reflection may settle afterward. | Focusable brightness slider |
+| Change a camera's film stock | The thumb wheel moves and the viewfinder previews a color treatment. | Snap to the nearest valid stop and confirm once. | Film selector |
+| Inspect a chair | Drag the model to orbit. | Ease the camera to rest. Preserve the configuration. | View controls and reset |
 
-这些例子用来判断行为。按用户描述生成物件和控制方式，别把曲目、海岛、台灯、地图或任何一套配色带到新需求里。用户只要一首歌时省去歌单、上下首和导入。用户只要视觉时勿擅自增加音频。已有产品不因示例而更换技术栈。
+Choose controls from the actual brief. A single track needs playback and seeking. Add a queue, audio, free roaming or a mission only when the product calls for it.
 
-## 让手势各管一件事
+## Give the gesture one owner
 
-- 先做命中区。按下时用实际可见表面决定本次拖动由谁处理，越过边界不换目标。物件可以直接调值时，把环顾留给空白区、独立把手或明确的修饰键。触屏保留可达的观察区。普通页面把未接管的手势交还滚动。
-- 倾斜的旋钮或转盘先把指针射线投到物件的操作平面，再变换到固定轴的局部坐标。不要把自身已旋转的子节点当坐标基准。用下式求有符号短角差，过正负 π 时不会跳一圈。接近轴心时重置参考点，离开小半径后再累计。拖动时只积累真实位移。
-- 松手按产品语义选自由滑行、准确停值、吸附或取消。滑行速度用最近约 80 毫秒的有效样本，反向清旧样本，停住再放手速度归零。参照[阻尼和手感](motion.md)按时间衰减。连续抓取立刻截停旧惯性。直接用值的控件无需复制唱片惯性。
-- 第二指加入先结束单指预览并明确提交或撤销，移交缩放时重设参考点，剩一指禁止误点。轮滚、双指和复位只动视角。可按需使用[观察控制器](../assets/orbit.js)和[视角指南](orbit.md)。
-- 短提示贴着可操作部位，首次完成后撤下。用[手写排版](typography.md)区分动作提示和精确数值。无障碍路径保留同等控制。减少动态时保留直接操控，关闭持续自转与滑行。
+1. **Hit the visible surface.** Decide on pointer down. Hold that target across boundaries and cancel any prior coast. If the object changes a value, reserve clear space, a separate handle or an explicit modifier for camera orbit. Leave enough empty space on touch screens. Let unclaimed gestures scroll the page.
+2. **Work on the real axis.** For an inclined dial, intersect the pointer ray with its operating plane. Get local coordinates from the stationary axle. Using a spinning child as the frame would feed rotation back into the next sample.
+3. **Accumulate signed angles.** Skip unstable samples close to the hub and start a fresh baseline once the pointer leaves it. This update takes the short path across the ±π seam.
 
 ~~~js
 const a = Math.atan2(v, u)
-const delta = Math.atan2(Math.sin(a - last), Math.cos(a - last))
-angle += delta
+if (last !== null) angle += Math.atan2(Math.sin(a - last), Math.cos(a - last))
 last = a
 ~~~
 
-## 验收
+Initialize `last` to `null` on a new grab and reset it at the hub, on cancel and when ownership changes. Map the accumulated angle to the product value and clamp within its actual range. Prevent invisible overshoot at a hard stop so reversing feels immediate.
 
-先走一遍完整操作，再试停住松手、迅速反向、跨越角度接缝、滑行时重抓、切到后台和窄屏。检查有无误点、错值、旧动画覆盖新状态。用普通控件做同一操作，两边结果应一致。只做 UI 时不强加开场、地图、游戏任务和额外页面。需要完整探索时回到 [Skill 主入口](../SKILL.md) 选择对应模块。
+4. **Commit or cancel.** Estimate a free spin from roughly the final 80 ms of useful motion. Clear samples on reversal and set release speed to zero after a stationary hold. Use [time-based damping](motion.md). A fresh grab must stop the old spin immediately. Keep exact-value controls still.
+5. **Handle a second finger deliberately.** Resolve the one-finger preview before handing off to pinch zoom. Rebase distances and center. Suppress the leftover tap when one finger lifts. Wheel, pinch and reset affect the view only. See [camera control](orbit.md) and [orbit.js](../assets/orbit.js).
+6. **Place a short cue by the active part.** Retire it on first success. Keep precise values readable and use [hand lettering](typography.md) selectively. Provide equivalent keyboard control. With reduced motion, preserve the gesture and remove idle spin and coasting.
+
+## Verify the difference
+
+Watch both the object and the value after a fast release. Test releasing after a pause, reversing, crossing the seam, re-grabbing mid-coast, losing focus and using a narrow screen. Repeat through a standard control. The resulting values should agree. Check for stray clicks and stale animations. For a larger brief, return to the [skill](../SKILL.md).
