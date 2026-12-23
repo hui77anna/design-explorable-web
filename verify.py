@@ -57,6 +57,16 @@ class Gallery(HTMLParser):
             self.current = None
 
     def check_readmes(self):
+        previews = [(f"docs/loops/{name}.gif", f"{SITE}{name}/") for name in FEATURED]
+        for path, _ in previews:
+            data = (ROOT / path).read_bytes()
+            width = int.from_bytes(data[6:8], "little")
+            height = int.from_bytes(data[8:10], "little")
+            if not (data.startswith(b"GIF89a") and data.endswith(b";")
+                    and b"NETSCAPE2.0\x03\x01\x00\x00\x00" in data
+                    and data.count(b"\x21\xf9\x04") > 1
+                    and width > 0 and width * 9 == height * 16):
+                raise SystemExit(f"Expected a looping 16:9 GIF at {path}")
         for filename in ("README.md", "README.zh-CN.md"):
             doc = (ROOT / filename).read_text(encoding="utf-8")
             gallery = SITE + ("?lang=zh" if filename == "README.zh-CN.md" else "")
@@ -65,7 +75,7 @@ class Gallery(HTMLParser):
             if set(urls) != expected:
                 raise SystemExit(f"{filename} has unexpected or missing destinations: {set(urls) ^ expected}")
             images = re.findall(r"\[!\[[^\]]*\]\(([^)]*)\)\]\(([^)]*)\)", doc)
-            if images != [(f"examples/art/{name}.jpg", f"{SITE}{name}/") for name in FEATURED]:
+            if images != previews:
                 raise SystemExit(f"{filename} artwork or links are out of sync with the gallery")
 
     def check(self, builds):

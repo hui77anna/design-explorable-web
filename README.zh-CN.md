@@ -14,36 +14,36 @@ npx skills add hui77anna/design-explorable-web --skill design-explorable-web
 <tr>
 <td width="50%" valign="top">
 
-[![光盘上立着灯塔，旁边停了一艘小帆船](examples/art/island-fm.jpg)](https://explorable-web.github.io/island-fm/)
+[![拖动海岛 CD 定位到第 5 秒，松手后盘面继续旋转。](docs/loops/island-fm.gif)](https://explorable-web.github.io/island-fm/)
 
 **[海岛 CD · Island FM ↗](https://explorable-web.github.io/island-fm/)**<br>
-拨动光盘找进度。 松手后盘面还会转一会儿，音乐从你选中的位置接着放。
+轻点播放，拨动光盘找进度。松手后小岛还会转一会儿，音乐从你选中的位置接着放。
 
 </td>
 <td width="50%" valign="top">
 
-[![码头边的红帆船](examples/art/wind-isle.jpg)](https://explorable-web.github.io/wind-isle/)
+[![码头展开成群岛，红帆船出航，推开两枚浮标。](docs/loops/wind-isle.gif)](https://explorable-web.github.io/wind-isle/)
 
 **[风屿 · Wind Isle ↗](https://explorable-web.github.io/wind-isle/)**<br>
-开船碰一碰浮标。 用 WASD 航行，边开边拖动环顾，船仍沿着原来的方向走。
+开船碰一碰浮标。用 WASD 航行，边开边拖动环顾，船仍沿着原来的方向走。
 
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
 
-[![骑着扫帚停在发光的树下](examples/art/moonwood.jpg)](https://explorable-web.github.io/moonwood/)
+[![骑扫帚掠过林间小径，星菇计数从 0 增加到 3。](docs/loops/moonwood.gif)](https://explorable-web.github.io/moonwood/)
 
 **[月萤之森 · Moonwood ↗](https://explorable-web.github.io/moonwood/)**<br>
-贴着小径飞。 从星菇旁边掠过，带着收集的星菇去橡果树屋换道具。
+贴着小径飞。从星菇旁边掠过，带着收集的星菇去橡果树屋换道具。
 
 </td>
 <td width="50%" valign="top">
 
-[![珊瑚丛中的黄色潜艇](examples/art/bell-reef.jpg)](https://explorable-web.github.io/bell-reef/)
+[![潜艇发出声呐，碰响水下浮铃，上方浮现手写的 RING。](docs/loops/bell-reef.gif)](https://explorable-web.github.io/bell-reef/)
 
 **[铃礁湾 · Bell Reef ↗](https://explorable-web.github.io/bell-reef/)**<br>
-轻轻碰响浮铃。 按 `J` 翻开潜航手记，看看刚刚划过的那一行。刷新后再翻一遍。
+发出声呐，再轻轻碰响浮铃。按 `J` 翻开潜航手记，看看刚刚划过的那一行。刷新后再翻一遍。
 
 </td>
 </tr>

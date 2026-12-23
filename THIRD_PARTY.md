@@ -11,6 +11,6 @@ Retain the copyright, attribution, font and license notices in source files and 
 
 The [gallery](examples/index.html) embeds Amatic SC and GroveNotes with their license texts. The links in the [interaction study](skills/design-explorable-web/references/study.md) document observed behavior.
 
-The gallery and READMEs use artwork rendered from local models with gameplay controls hidden. Island FM has a separate render of its model, with slight differences in reflections and shadows. Its single track, 海盐汽水, is an original synthesized instrumental credited to the demo artist Sunny Cove. The Bell Reef cover has its own English cue.
+The [README loops](docs/loops/) use the demos’ 3D renderers and interaction logic. Input follows a timed path, with simplified controls and feedback for the small previews. The gallery keeps its still covers with gameplay controls hidden. Island FM has a separate render of its model, with slight differences in reflections and shadows. Its single track, 海盐汽水, is an original synthesized instrumental credited to the demo artist Sunny Cove. The Bell Reef cover has its own English cue.
 
 No open-source license has been specified for the original code, writing, scenes or artwork. Each third-party license applies to its respective component.

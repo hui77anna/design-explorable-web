@@ -14,7 +14,7 @@ npx skills add hui77anna/design-explorable-web --skill design-explorable-web
 <tr>
 <td width="50%" valign="top">
 
-[![A lighthouse and a tiny sailboat on an iridescent CD](examples/art/island-fm.jpg)](https://explorable-web.github.io/island-fm/)
+[![Turning the island CD moves the time to 0:05. The disc coasts after release.](docs/loops/island-fm.gif)](https://explorable-web.github.io/island-fm/)
 
 **[Island FM ↗](https://explorable-web.github.io/island-fm/)**<br>
 Tap to play, then spin to seek. The island coasts as the song resumes where you let go.
@@ -22,7 +22,7 @@ Tap to play, then spin to seek. The island coasts as the song resumes where you 
 </td>
 <td width="50%" valign="top">
 
-[![A red sail at the edge of a tropical harbor](examples/art/wind-isle.jpg)](https://explorable-web.github.io/wind-isle/)
+[![The harbor opens up and a red sailboat nudges two buoys aside.](docs/loops/wind-isle.gif)](https://explorable-web.github.io/wind-isle/)
 
 **[Wind Isle ↗](https://explorable-web.github.io/wind-isle/)**<br>
 Nudge a buoy with the bow. Steer with WASD and drag to look around without changing course.
@@ -32,7 +32,7 @@ Nudge a buoy with the bow. Steer with WASD and drag to look around without chang
 <tr>
 <td width="50%" valign="top">
 
-[![A rider on a broom beneath a glowing maple](examples/art/moonwood.jpg)](https://explorable-web.github.io/moonwood/)
+[![A broom rider skims the path and collects three mushrooms.](docs/loops/moonwood.gif)](https://explorable-web.github.io/moonwood/)
 
 **[Moonwood ↗](https://explorable-web.github.io/moonwood/)**<br>
 Skim past mushrooms to collect them, then trade your haul at the treehouse.
@@ -40,10 +40,10 @@ Skim past mushrooms to collect them, then trade your haul at the treehouse.
 </td>
 <td width="50%" valign="top">
 
-[![A yellow submarine among corals](examples/art/bell-reef.jpg)](https://explorable-web.github.io/bell-reef/)
+[![A submarine sends out a sonar pulse and brushes a bell. RING appears above it.](docs/loops/bell-reef.gif)](https://explorable-web.github.io/bell-reef/)
 
 **[Bell Reef ↗](https://explorable-web.github.io/bell-reef/)**<br>
-Brush the floating bell. Open your dive log with `J` and check the entry again after a reload.
+Send a sonar pulse, then nudge the bell. Open your dive log with `J` and check the entry again after a reload.
 
 </td>
 </tr>
