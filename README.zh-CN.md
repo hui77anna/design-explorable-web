@@ -10,13 +10,44 @@ npx skills add hui77anna/design-explorable-web --skill design-explorable-web
 
 ## 精选作品
 
-| [海岛 CD · Island FM ↗](https://explorable-web.github.io/island-fm/) | [风屿 · Wind Isle ↗](https://explorable-web.github.io/wind-isle/) |
-| --- | --- |
-| [![光盘上立着灯塔，旁边停了一艘小帆船](examples/art/island-fm.jpg)](https://explorable-web.github.io/island-fm/) | [![码头边的红帆船](examples/art/wind-isle.jpg)](https://explorable-web.github.io/wind-isle/) |
-| **拨动光盘找进度。** 松手后盘面还会转一会儿，音乐从你选中的位置接着放。 | **开船碰一碰浮标。** 用 WASD 航行，边开边拖动环顾，船仍沿着原来的方向走。 |
-| **[月萤之森 · Moonwood ↗](https://explorable-web.github.io/moonwood/)** | **[铃礁湾 · Bell Reef ↗](https://explorable-web.github.io/bell-reef/)** |
-| [![骑着扫帚停在发光的树下](examples/art/moonwood.jpg)](https://explorable-web.github.io/moonwood/) | [![珊瑚丛中的黄色潜艇](examples/art/bell-reef.jpg)](https://explorable-web.github.io/bell-reef/) |
-| **贴着小径飞。** 从星菇旁边掠过，带着收集的星菇去橡果树屋换道具。 | **轻轻碰响浮铃。** 按 `J` 翻开潜航手记，看看刚刚划过的那一行。刷新后再翻一遍。 |
+<table>
+<tr>
+<td width="50%" valign="top">
+
+[![光盘上立着灯塔，旁边停了一艘小帆船](examples/art/island-fm.jpg)](https://explorable-web.github.io/island-fm/)
+
+**[海岛 CD · Island FM ↗](https://explorable-web.github.io/island-fm/)**<br>
+拨动光盘找进度。 松手后盘面还会转一会儿，音乐从你选中的位置接着放。
+
+</td>
+<td width="50%" valign="top">
+
+[![码头边的红帆船](examples/art/wind-isle.jpg)](https://explorable-web.github.io/wind-isle/)
+
+**[风屿 · Wind Isle ↗](https://explorable-web.github.io/wind-isle/)**<br>
+开船碰一碰浮标。 用 WASD 航行，边开边拖动环顾，船仍沿着原来的方向走。
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+[![骑着扫帚停在发光的树下](examples/art/moonwood.jpg)](https://explorable-web.github.io/moonwood/)
+
+**[月萤之森 · Moonwood ↗](https://explorable-web.github.io/moonwood/)**<br>
+贴着小径飞。 从星菇旁边掠过，带着收集的星菇去橡果树屋换道具。
+
+</td>
+<td width="50%" valign="top">
+
+[![珊瑚丛中的黄色潜艇](examples/art/bell-reef.jpg)](https://explorable-web.github.io/bell-reef/)
+
+**[铃礁湾 · Bell Reef ↗](https://explorable-web.github.io/bell-reef/)**<br>
+轻轻碰响浮铃。 按 `J` 翻开潜航手记，看看刚刚划过的那一行。刷新后再翻一遍。
+
+</td>
+</tr>
+</table>
 
 点图即可试玩。下载仓库后，直接用浏览器打开 [examples/index.html](examples/index.html) 就能离线体验。
 

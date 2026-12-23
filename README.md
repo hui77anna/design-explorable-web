@@ -10,13 +10,44 @@ npx skills add hui77anna/design-explorable-web --skill design-explorable-web
 
 ## Selected work
 
-| [Island FM ↗](https://explorable-web.github.io/island-fm/) | [Wind Isle ↗](https://explorable-web.github.io/wind-isle/) |
-| --- | --- |
-| [![A lighthouse and a tiny sailboat on an iridescent CD](examples/art/island-fm.jpg)](https://explorable-web.github.io/island-fm/) | [![A red sail at the edge of a tropical harbor](examples/art/wind-isle.jpg)](https://explorable-web.github.io/wind-isle/) |
-| **Spin to seek.** Let go and the disc coasts. The song picks up exactly where you released it. | **Nudge a buoy.** Steer with WASD and drag to look around. Your boat holds its course. |
-| **[Moonwood ↗](https://explorable-web.github.io/moonwood/)** | **[Bell Reef ↗](https://explorable-web.github.io/bell-reef/)** |
-| [![A rider on a broom beneath a glowing maple](examples/art/moonwood.jpg)](https://explorable-web.github.io/moonwood/) | [![A yellow submarine among corals](examples/art/bell-reef.jpg)](https://explorable-web.github.io/bell-reef/) |
-| **Fly low.** Skim past mushrooms to collect them, then trade your haul at the treehouse. | **Ring the bell.** Brush the floating bell, open your dive log with `J` and come back after a reload. |
+<table>
+<tr>
+<td width="50%" valign="top">
+
+[![A lighthouse and a tiny sailboat on an iridescent CD](examples/art/island-fm.jpg)](https://explorable-web.github.io/island-fm/)
+
+**[Island FM ↗](https://explorable-web.github.io/island-fm/)**<br>
+Tap to play, then spin to seek. The island coasts as the song resumes where you let go.
+
+</td>
+<td width="50%" valign="top">
+
+[![A red sail at the edge of a tropical harbor](examples/art/wind-isle.jpg)](https://explorable-web.github.io/wind-isle/)
+
+**[Wind Isle ↗](https://explorable-web.github.io/wind-isle/)**<br>
+Nudge a buoy with the bow. Steer with WASD and drag to look around without changing course.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+[![A rider on a broom beneath a glowing maple](examples/art/moonwood.jpg)](https://explorable-web.github.io/moonwood/)
+
+**[Moonwood ↗](https://explorable-web.github.io/moonwood/)**<br>
+Skim past mushrooms to collect them, then trade your haul at the treehouse.
+
+</td>
+<td width="50%" valign="top">
+
+[![A yellow submarine among corals](examples/art/bell-reef.jpg)](https://explorable-web.github.io/bell-reef/)
+
+**[Bell Reef ↗](https://explorable-web.github.io/bell-reef/)**<br>
+Brush the floating bell. Open your dive log with `J` and check the entry again after a reload.
+
+</td>
+</tr>
+</table>
 
 All four run in the browser. The demos have Chinese controls and hand-lettered English cues. For offline use, open [examples/index.html](examples/index.html) in a local checkout.
 
