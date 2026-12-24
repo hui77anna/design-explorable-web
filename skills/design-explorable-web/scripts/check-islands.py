@@ -58,6 +58,13 @@ class Archipelago(unittest.TestCase):
             self.assertEqual(copy.count('function createViewCourse('), 1)
             self.assertEqual(copy.count('id="camMode"'), 1)
             self.assertIn('#courseCue.show', copy)
+            self.assertEqual(copy.count('id="cameraMode"'), 1)
+            self.assertIn('Li=islandCamera(Se)', copy)
+            self.assertIn('Li.focus(Eu,s,o)', copy)
+            self.assertIn('Li.pointStick(Gi)', copy)
+            self.assertIn('Li.down(e,n)', copy)
+            self.assertIn('n==="KeyV"', copy)
+            self.assertIn('function createTravelFrame(', copy)
 
     def test_scene_only(self):
         self.build({'items': [{'island': 'music', 'title': 'Wharf', 'text': 'a'}]}, ok=False, scene=True)

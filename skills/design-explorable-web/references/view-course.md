@@ -6,6 +6,7 @@ Use this when the brief says “drag to choose where I go”, “往哪看就往
 
 | Intent | While dragging | On release |
 | --- | --- | --- |
+| Follow position with a steady landscape | Pan on the background. Orbit from the subject or a second button. | Ease the focus back on movement. Keep the viewing angles while the subject turns. |
 | Choose the next direction | Move the view immediately. Keep the previous travel basis under held input. | At rest, wait for movement. With forward held, start turning on release. |
 | Look around while moving | Keep the current heading and follow position. | Let the view settle back or stay put until recenter. Use [look and follow](helm.md). |
 | Inspect a product, interact with an object or pan a map | Give the gesture to that surface. | Keep the selection, object or map result. Leave travel alone. |
@@ -46,12 +47,36 @@ The helper uses a Y-up world. Heading zero faces +Z, positive yaw turns left, po
 - **True 3D travel** uses `createViewCourse(orbit, {spatial:true})` and `courseFromView(orbit.pose, true)` for the initial basis. Allow looking both ways, e.g. `pitchLimits:[-1.45, 1.45]`. Orbit pitch is the eye's elevation, so the viewing ray has the opposite pitch. Include `up` in the axes and movement check if camera-relative lift is wanted. Integrate all three components of `courseVector`. Treat a raised chase camera as framing unless the user actually aims into depth. For a horizon offset or custom reticle, provide `readView`.
 - **Smooth facing** can use `turnToCourse(current, target, dt, yawRate, pitchRate)`. Rates are radians per second. It follows the short arc and uses the gesture to break an exact half-turn tie. Apply it to orientation or the velocity basis according to the brief. Cap diagonal speed and preserve partial stick deflection.
 
+### Framing a moving subject
+
+Give the camera separate controls for the tracked position, pan offset, yaw, elevation and zoom. Following a subject can mean keeping it in frame while it turns. In `hold` mode the subject can cross the screen sideways. In `view` mode a chosen bearing can steer it. In `look` mode yaw eases back behind it. Preserve user-selected elevation in all three with `createTravelFrame`.
+
+~~~js
+const frame = createTravelFrame(orbit, {elevation: terrainLift})
+const helm = withViewCourse(createHelm(orbit, frame.elevation), orbit, {
+  frame, mode: 'hold', onPhase: updateHint
+})
+const pan = createFocusPan(orbit)
+pan.resize(width, height)
+~~~
+
+Supply a function that returns a local pitch correction in radians for `terrainLift`, or omit the options. The supplied helm uses a home pitch of .902 radians. If integrating another follow controller, pass its `homePitch`. A manual tilt takes precedence over that correction until explicit reset. Preserve collision safeguards independently.
+
+- Route a drag that starts on the subject to `helm.down/move/up`. For a background drag, route it to `pan.down(id,x,y,time,kind)`, `pan.move(id,x,y,time)` and `pan.up(id,time)`. Use CSS pixels and milliseconds. A second pan pointer controls pinch zoom. Act on a tap only when the up result is `tap`. Keep a movement stick on its own pointer.
+- Advance the orbit once, then add `pan.tick(dt, span, driving)` to the fresh tracked XZ focus for this render. Use seconds and the visible **vertical** world span through the focus. For a perspective camera this is `2 * distance * tan(verticalFov / 2)` with the angle in radians. Do not add offsets to the subject or accumulate them on the last frame's focus.
+- Call `pan.resize(width,height)` on layout change, `pan.cancel()` on interruption and `pan.cancel(true)` on respawn. An explicit recenter uses `pan.recenter()` and `helm.center(heading)`. In world view, this resets framing once without reattaching yaw.
+- For a directional stick in world view, call `stickCourse(orbit.pose, stick, state.heading)` on stick input. Supply normalized X right and Y down. It returns null in the dead zone. Otherwise pass the captured target to `helm.steerTo(state, {...input, thrust:target.thrust, turn:0}, target)` each step. Clear it on release, brake or navigation. A stationary thumb keeps its chosen world direction through a camera drag.
+- To use the current view immediately when switching modes, call `helm.setMode('view')` followed by `helm.selectView()`. Wait for propulsion. A subsequent drag replaces that choice. Use [the island adapter](../assets/island-cue.js) as one integration example.
+
 ### Steered movement
 
 For a body that can turn in place and uses signed throttle and steering, wrap the [follow controller](helm.md). The adapter pauses camera recentering during selection. Keep tracking position. Once aligned, let the damped camera follow again.
 
 ~~~js
-const helm = withViewCourse(createHelm(orbit), orbit, {onPhase: updateHint})
+const frame = createTravelFrame(orbit)
+const helm = withViewCourse(createHelm(orbit, frame.elevation), orbit, {
+  frame, mode: 'view', onPhase: updateHint
+})
 
 function physics(dt, time, input) {
   const cmd = helm.resolve(driver.d, input)
@@ -70,4 +95,4 @@ The adapter supports `helm.setMode('view')`, `'look'` and `'hold'`. The last two
 3. While held, preview the view only. For a release with movement already held, take the last gesture target. For a later departure, take the visible direction after any coast. Capture once. A second deliberate drag can replace it. Leave the selected zoom in place. Respect reduced motion.
 4. Use `cancelGesture()` on cancellation of an owned pointer. On blur, menus, route changes and respawn, clear held inputs, timers and stale intent. `cancel(true)` drops even an unstarted course. `cancel()` can retain a resting view through resize. On recenter call `helm.center(heading)` or clear the guide and restore the intended orbit. After teleport rebuild the movement basis from the arrival pose.
 
-Run `node scripts/check-view-course.mjs`. Then [check the result in a browser](acceptance.md) from both sides and from behind. Measure the subject's displacement toward the selected landmark. Camera rotation alone does not demonstrate movement.
+Run `node scripts/check-view-course.mjs`. Then [check the result in a browser](acceptance.md) from both sides and from behind. Measure the subject's displacement toward the selected landmark. Separately record camera yaw, pitch and zoom after a diagonal drag and a vertical-only drag. Start, steer, stop, reverse and start again. Check that a low horizon stays visible until the visitor intentionally resets the view.

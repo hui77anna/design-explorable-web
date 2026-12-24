@@ -31,15 +31,15 @@ Tap to play. One full turn moves eight seconds. Drag the background to inspect, 
 
 Change the title and sail mark in the configuration. Keep `items` empty for a scene-only build. The example uses the skill’s `make-islands.py --scene-only --view-course` build. For any other setting, use [view-relative movement](../skills/design-explorable-web/references/view-course.md) with `pack-scene.py --view-course` and bind the helpers to the scene’s controls. Its steering replay runs with `node examples/wind-isle/check-course.mjs`.
 
-| Action | Keyboard and mouse | Touch |
-| --- | --- | --- |
-| Pick a heading | Drag horizontally, release, then hold W or ↑ | Drag the water, release, then push the stick up |
-| Change course under way | Keep W down and release the drag | Keep the stick forward and lift the other finger |
-| Steer or reverse | A and D steer, S reverses | Push sideways or down |
-| Return behind the boat | C cancels the selected heading | Tap the view button |
-| Inspect without steering | In the boat menu (G), choose 仅环顾 | Open the boat settings and choose 仅环顾 |
+The opening keeps the harbor in view as the frame widens. Press `V` or tap the camera name at bottom right to cycle through three modes. The boat menu (`G`) also offers direct selection.
 
-The default setting, 视角引航, takes one bearing from the view. The bow turns toward it while the camera stays steady. The other two settings let the camera ease back after a look (仅环顾) or stay where you leave it (固定视角). Try a glancing hit on a buoy, then open the chart with M, visit Piano and check the next departure after returning.
+| Mode | Drag | Movement |
+| --- | --- | --- |
+| 自由镜头 · Free, default | Drag water to pan. Drag the boat or use the right mouse button to change azimuth and elevation. | W/S drive along the hull. A/D turn it against a steady shoreline. Push the touch stick in the desired screen direction. Starting movement eases a displaced focus back toward the boat. |
+| 视角引航 · View steering | Drag to choose a bearing. | Hold W or push the stick up. When already moving, release the drag to change course. |
+| 船尾跟随 · Chase | Look around, then let go. | The camera eases behind the boat during travel. Heading comes from the helm. |
+
+In all three modes, check a near-water view, then drive, reverse and turn. Keep the selected pitch and zoom. Press `C` for a one-time return to the stern and default framing. Try a glancing hit on a buoy, then open the chart with `M`, visit Piano and check the next departure. Run `node skills/design-explorable-web/scripts/check-view-course.mjs` to check framing separately from heading.
 
 ## Check a release
 

@@ -207,12 +207,34 @@ def add_view_course(page, *, shell_only=False):
         module = module.replace("export function ", "function ")
         feedback = (TEMPLATE.parent / "island-cue.js").read_text(encoding="utf-8")
         change("function Ig(", f"\n{module}\n{feedback}\nfunction Ig(")
-        change("Li=Ig(Se,()=>Sl(Ot.x,Ot.z))", "Li=withViewCourse(Ig(Se,()=>Sl(Ot.x,Ot.z)),Se,islandCourseOptions())")
+        change("Li=Ig(Se,()=>Sl(Ot.x,Ot.z))", "Li=islandCamera(Se)")
+        change("Se=createExplorableOrbit({...Il(Nu),", "Se=createExplorableOrbit({...islandOpening(),damping:10.5,")
+        change("Se.resize(we,ge),Tu", "Se.resize(we,ge),Li.resize(we,ge),Tu")
+        change("Gi.y=r/Math.max(o,a),zl()", "Gi.y=r/Math.max(o,a),Li.pointStick(Gi),zl()")
+        change("function cx(){Gi.x=Gi.y=0,Ts=null,", "function cx(){Gi.x=Gi.y=0,Ts=null,Li.pointStick(null),")
+        change("fx(Eu,Kn(.457,n.pitch,e)", "fx(na?Li.focus(Eu,s,o):Eu,Kn(.457,n.pitch,e)")
+        change("if(e.target!==Te&&!n||e.button>0)return;",
+               'if(e.target!==Te&&!n||e.button>0&&!(e.button===2&&ee==="drive"&&Wi.camera===0))return;')
+        change("Li.down(e.pointerId,e.clientX,e.clientY,e.timeStamp,e.pointerType)",
+               "Li.down(e,n)")
+        change('function v6(){let s=j("stick");', '''function v6(){
+            j("cameraMode").onclick=nextCamera;
+            Te.addEventListener("contextmenu",event=>{
+              if(ee==="drive"&&Wi.camera===0)event.preventDefault()
+            });
+            let s=j("stick");''')
+        change('n==="KeyG"&&an("boatyard"),n==="KeyR"',
+               'n==="KeyG"&&an("boatyard"),n==="KeyV"&&(e.preventDefault(),nextCamera()),n==="KeyR"')
+        # Render help for the active gesture and mode, including after an
+        # input change on hybrid devices.
+        start = page.index("f0();let i=sa?")
+        end = page.index('j("fly").onclick=b6', start)
+        change(page[start:end], "f0();refreshCourseHelp(),")
         raw_input = "{thrust:t,turn:e,brake:n,boost:i,pilot:!!on}"
         change(f"Dg($e,Li,{raw_input},s,Iu,Ve)", f"Dg($e,Li,Li.resolve(Ot,{raw_input}),s,Iu,Ve)")
         change("function g6(s,t,e){on=null,", "function g6(s,t,e){Li.clear(),on=null,")
         change(r's("camMode",["\u7F13\u6162\u8DDF\u968F","\u4FDD\u6301\u89C6\u89D2"],"camera",r=>Li.setKeep(r===1))',
-               's("camMode",["视角引航","仅环顾","固定视角"],"camera",r=>{Li.setMode(islandCameraModes[r]);refreshCourseHelp()})')
+               'updateModeButtons=s("camMode",islandCameraLabels,"camera",r=>selectCamera(r))')
         change(r'j("guide").querySelector("em").textContent=s?"\u5DE6\u624B\u6447\u6746 \xB7 \u53F3\u624B\u62D6\u52A8\u73AF\u987E":"\u822A\u884C\u4E2D\u53EF\u62D6\u52A8\u73AF\u987E \xB7 C \u56DE\u6B63"',
                "refreshCourseHelp()")
 
@@ -225,10 +247,19 @@ def add_view_course(page, *, shell_only=False):
         updated = add_view_course(shell, shell_only=True)
         change(template[1], base64.b64encode(updated.encode("utf-8")).decode("ascii"))
 
-    change("航行中松开视角后", "拖动视角后")
+    change("航行中松开视角后", "航行镜头")
     change("方向键或 WASD 航行，镜头跟随船头。航行中可拖动环顾，滚轮缩放，C 回到船尾，M 打开地图",
-           "拖动视角后按 W 或上方向键朝画面前方开。A、D 操舵，S 倒退，滚轮缩放，C 回到船尾，M 打开地图")
-    change("航行中可拖动环顾 · C 回正", "拖动选方向 · W 前进 · C 回正")
+           "方向键或 WASD 航行。拖海面平移，拖帆船旋转，滚轮缩放，V 切换镜头，C 回到船尾，M 打开地图")
+    change("航行中可拖动环顾 · C 回正", "拖海面平移 · 拖帆船旋转")
+    change('<button id="reset"', '''<button id="cameraMode" data-mode="hold" title="切换为视角引航  V">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <g class="free"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></g>
+        <g class="aim"><path d="M21 3L3 10l8 3 3 8zM11 13 21 3"/></g>
+        <g class="tail"><path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="12.5" r="3.5"/></g>
+      </svg>
+      <span>自由镜头</span><kbd>V</kbd></button>
+     <button id="reset"''')
+
     change('<span id="gateArrow"', '''<div id="courseCue" aria-hidden="true">
   <svg viewBox="0 0 36 22" fill="none" width="36" height="22"><path d="M4 16Q12 10 18 3L32 16Q19 10 4 16ZM13 19Q18 17 23 19" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <span></span></div>
@@ -277,7 +308,7 @@ if __name__ == '__main__':
     parser.add_argument('catalog', type=Path, help='UTF-8 编码的 JSON 清单')
     parser.add_argument('-o', '--output', type=Path, required=True, help='新建的 HTML 文件路径')
     parser.add_argument('--scene-only', action='store_true', help='只展示三维交互，关闭作品入口和编辑器')
-    parser.add_argument('--view-course', action='store_true', help='拖动视角选航向，前进时平滑转向，船坞可切回仅环顾')
+    parser.add_argument('--view-course', action='store_true', help='自由平移与环绕，V 切换视角引航和船尾跟随')
     args = parser.parse_args()
     try:
         build(args.catalog, args.output, args.scene_only, args.view_course)

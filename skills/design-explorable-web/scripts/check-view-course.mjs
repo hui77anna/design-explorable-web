@@ -4,7 +4,7 @@ import '../assets/orbit.js'
 import {createHelm, sailingPose, sailStep} from '../assets/helm.mjs'
 import {
   courseFromView, courseVector, courseError, turnToCourse,
-  createViewCourse, withViewCourse
+  createViewCourse, withViewCourse, createTravelFrame, createFocusPan, stickCourse
 } from '../assets/view-course.mjs'
 
 const {sin, cos, abs, PI, hypot} = Math
@@ -170,3 +170,106 @@ for (const mode of ['view', 'look', 'hold']) for (const active of [false, true])
   }
 }
 console.log('View course OK:', runs, 'ground and spatial cases, plus gestures, overrides and robot travel.')
+
+// Verify the camera independently of the steering test. A correct destination
+// can still hide a regression that pulls a low view back to the default pitch.
+let cameraRuns = 0
+for (const hz of [20, 30, 60, 90, 120, 144, 240]) for (const reduced of [false, true]) {
+  for (const mode of ['hold', 'view', 'look']) for (const moving of [false, true]) {
+    for (const yaw of [0, -1.19]) for (const chosen of [.18, 1.33]) {
+      const orbit = makeOrbit(.6, .75, reduced)
+      const frame = createTravelFrame(orbit, {elevation:() => .09})
+      const helm = withViewCourse(createHelm(orbit, frame.elevation), orbit, {frame, mode})
+      const d = {heading:.6, speed:0}
+      const driver = {d, step(dt, input) {
+        d.heading = wrap(d.heading + input.turn * dt * 1.9)
+        d.speed = input.brake ? 0 : input.thrust * 5
+      }}
+      function play(time, thrust = 1, turn = 0) {
+        const step = 1 / hz, count = Math.ceil(120 / hz)
+        for (let i = 0; i < Math.ceil(hz * time); i++) {
+          helm.request(d.heading, !!(thrust || turn))
+          for (let s = 0; s < count; s++) {
+            sailStep(driver, helm, helm.resolve(d,{thrust,turn}), step/count, 0, reduced)
+          }
+          orbit.tick(step)
+        }
+      }
+      if (moving) play(1)
+      const view = wrap(orbit.pose.yaw + yaw)
+      const initial = d.heading
+      helm.down(1,590,320,0,'mouse')
+      helm.move(1,590-yaw/.005,320+(chosen-orbit.target.pitch)/.005,120)
+      play(.4,+moving)
+      near(d.heading, initial)
+      near(orbit.pose.pitch, chosen, .0001)
+      helm.up(1,250)
+      orbit.zoomTo(1.49)
+      if (!moving) play(.3,0)
+      play(3.5)
+      near(orbit.pose.pitch, chosen, .0001)
+      near(orbit.pose.zoom,1.49,.0002)
+      near(wrap(d.heading-initial),mode === 'view' ? yaw : 0,.005)
+      play(1.2,1,.74)
+      play(1,-1)
+      near(wrap(orbit.pose.yaw - (mode === 'hold' ? view : d.heading + PI)),0,.002)
+      near(orbit.pose.pitch,chosen,.0001)
+      helm.cancel()
+      play(1)
+      near(orbit.pose.pitch,chosen,.0001)
+      const angle = d.heading
+      helm.center(angle)
+      play(3,1,.5)
+      near(orbit.pose.pitch,sailingPose(0,.09).pitch,.001)
+      near(orbit.pose.zoom,sailingPose(0).zoom,.0002)
+      if (mode === 'hold') {
+        near(wrap(orbit.pose.yaw - angle - PI),0,.001)
+        helm.setMode('view')
+        helm.selectView()
+        play(3)
+        near(wrap(d.heading-angle),0,.005)
+      }
+      cameraRuns++
+    }
+  }
+}
+
+for (const yaw of [0,.5,-1.3,PI-.04]) for (const pitch of [.18,.64,1.42]) {
+  const orbit = makeOrbit(0,pitch)
+  orbit.restore({...orbit.pose,yaw})
+  const pan = createFocusPan(orbit)
+  pan.resize(1000,500)
+  pan.down(1,100,100,0)
+  assert.equal(pan.move(1,102,101,22),null)
+  assert.equal(pan.up(1,29),'tap')
+  pan.down(1,100,110,30)
+  assert.equal(pan.move(1,240,160,120),'pan')
+  const {x,z} = pan.tick(.016,20,true)
+  near(x*cos(yaw)-z*sin(yaw),-5.6)
+  near((x*sin(yaw)+z*cos(yaw))*Math.max(.32,sin(pitch)),-2)
+  pan.up(1,240)
+  for(let i=0;i<120;i++)pan.tick(1/60,20,true)
+  const offset = pan.tick(0,20,false)
+  near(hypot(offset.x,offset.z),0,.004)
+  near(orbit.pose.pitch,pitch)
+  near(orbit.pose.yaw,yaw)
+  pan.down(1,90,160,300,'touch')
+  pan.down(2,190,160,310,'touch')
+  assert.equal(pan.move(2,240,160,320),'pinch')
+  assert.equal(pan.up(2,330),'pan')
+  assert.equal(pan.up(1,340),'pan')
+  near(orbit.target.zoom,sailingPose(0).zoom*1.5)
+  near(orbit.target.yaw,yaw)
+  near(orbit.target.pitch,pitch)
+  pan.cancel(true)
+  near(pan.tick(.01,20,false).x,0)
+  assert.equal(stickCourse(orbit.pose,{x:.05,y:-.03},0),null)
+  for(const [x,y] of [[0,-1],[1,0],[-1,0],[0,1],[-.5,.42],[.55,-.28]]) {
+    const target=stickCourse(orbit.pose,{x,y},0)
+    const v=courseVector(target,{forward:target.thrust})
+    const u=v.x*cos(yaw)-v.z*sin(yaw), w=(v.x*sin(yaw)+v.z*cos(yaw))*sin(pitch)
+    near(u*y-w*x,0)
+    assert.ok(x*u+y*w>0)
+  }
+}
+console.log('Framing OK:',cameraRuns,'pitch, zoom and yaw replays plus pan, pinch and screen-direction checks.')

@@ -33,6 +33,7 @@ Use only the relevant references. The examples illustrate a standard of finish. 
 ### Movement and physical response
 
 - For [free inspection](references/orbit.md), allow horizontal orbit, vertical pitch, wheel and pinch zoom. Start a drag on a label or model when it has no competing control. Keep close-up, selection and camera movement separate. See [orbit.js](assets/orbit.js).
+- For a [steady view during movement](references/view-course.md), track position separately from orientation. Let the subject turn within the frame. Pan the focus when dragging the background. Keep the chosen elevation and zoom when movement starts. Test a low view during a turn.
 - For [movement after a camera drag](references/view-course.md), let forward follow the chosen view when exploring on foot, steering or flying. Drag to aim, release to turn if already moving, otherwise wait for input. Capture the direction once. Check actual displacement toward a visible landmark. See [view-course.mjs](assets/view-course.mjs).
 - For [look-around and follow](references/helm.md), keep the current course when the visitor only wants to inspect. Allow zoom and delayed recentering. Preserve explicit steering, physical limits, reverse and recovery. See [helm.mjs](assets/helm.mjs).
 - For [physical contact](references/physical-contacts.md), put a reachable object on the first route. Differentiate glancing contact, a nudge and a direct hit. Let a tether pull back or a loose object drift away. Keep terrain visible when it hides the subject.

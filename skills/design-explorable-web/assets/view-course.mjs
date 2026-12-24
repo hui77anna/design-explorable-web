@@ -144,23 +144,144 @@ export function createViewCourse(orbit, {
 
   return {
     down, move, up, sample, clear, settle, cancelGesture, cancel,
+    selectView() {
+      if (!enabled || orbit.held) return
+      aim = null
+      fresh = false
+      side = 0
+      setPhase('ready')
+      settle()
+    },
     setEnabled(value) { clear(); enabled = !!value },
     get phase() { return phase }
   }
 }
 
+// A ground-plane stick expressed in screen coordinates. Capture this on
+// stick input, not every rendered frame. Camera motion cannot steer it.
+export function stickCourse(pose, {x,y}, heading, {deadZone = .135, reverseCone = Math.PI / 4} = {}) {
+  const distance = Math.hypot(x,y)
+  if (distance <= deadZone) return null
+  const right = x * Math.max(.16, Math.abs(Math.sin(pose.pitch)))
+  const yaw = pose.yaw + Math.PI + Math.atan2(-right,-y)
+  const backwards = Math.abs(courseError({heading}, {heading:yaw})) > Math.PI - reverseCone
+  const aim = yaw + (backwards ? Math.PI : 0)
+  const amount = Math.min(1, (distance - deadZone) / (1 - deadZone))
+  return {heading:Math.atan2(Math.sin(aim), Math.cos(aim)), thrust:backwards ? -amount : amount}
+}
+
+// The follow controller adds elevation() to its home pitch. Keep any chosen
+// pitch on that same axis, independently of steering and speed. Sample the
+// orbit target before follow takes over, including the end of a vertical flick.
+export function createTravelFrame(orbit, {homePitch = .902, elevation = () => 0} = {}) {
+  let chosen = null
+  return {
+    elevation: () => chosen === null ? elevation() : chosen - homePitch,
+    select() { chosen = orbit.target.pitch },
+    sample() { if (chosen !== null) chosen = orbit.target.pitch },
+    reset() { chosen = null }
+  }
+}
+
+// Drag the scenery under a stationary viewing direction. The focus offset
+// lives in fractions of the viewport, independent of pixel density. Convert
+// it to the ground plane using the actual camera span, yaw and elevation.
+export function createFocusPan(orbit) {
+  const points = new Map()
+  const offset = {x:0, z:0}
+  let width = 1, height = 1, x = 0, y = 0, vx = 0, vy = 0
+  let moved = false, last = 0, age = 0, returning = false
+  const limit = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  function cancel(reset = false) {
+    points.clear()
+    moved = false
+    vx = vy = 0
+    if (reset) { x = y = 0; returning = false }
+  }
+  function down(id, px, py, time, kind = 'mouse') {
+    if (points.size === 2 || points.has(id)) return false
+    points.set(id, {x:px, y:py, threshold:kind === 'touch' ? 9 : 5})
+    moved = points.size === 2
+    vx = vy = 0
+    last = time
+    return true
+  }
+  function shift(dx, dy) {
+    x = limit(x + dx, -.36, .36)
+    y = limit(y + dy, -.35, .245)
+  }
+  function move(id, px, py, time) {
+    const p = points.get(id)
+    if (!p) return null
+    const dx = px - p.x, dy = py - p.y
+    if (!moved && Math.hypot(dx, dy) < p.threshold) return null
+    moved = true
+    const n = points.size
+    if (n === 2) {
+      const [a,b] = points.values()
+      const other = p === a ? b : a
+      const length = (u,v) => Math.max(20, Math.hypot(u - other.x, v - other.y))
+      orbit.zoomTo(orbit.target.zoom * length(px, py) / length(p.x, p.y))
+    }
+    const u = dx / width / n, v = dy / height / n
+    shift(u, v)
+    const dt = Math.max(.008, (time - last) * .001)
+    vx = n === 2 ? 0 : limit(u / dt, -1.2, 1.2)
+    vy = n === 2 ? 0 : limit(v / dt, -1.2, 1.2)
+    p.x = px; p.y = py; last = time
+    return n === 2 ? 'pinch' : 'pan'
+  }
+  function up(id, time) {
+    if (!points.delete(id)) return null
+    if (points.size || time - last > 70 || !orbit.config.inertia) vx = vy = 0
+    if (!points.size && moved) { age = 0; returning = false }
+    return moved ? 'pan' : 'tap'
+  }
+  function tick(seconds, span, moving) {
+    const dt = limit(seconds, 0, .05)
+    if (!points.size && dt > 0) {
+      age += dt
+      if (orbit.config.reduced) vx = vy = 0
+      const decay = Math.exp(-15 * dt)
+      shift(vx * (1 - decay) / 15, vy * (1 - decay) / 15)
+      vx *= decay; vy *= decay
+      if (moving) returning = true
+      if (returning || (age > .6 && !orbit.config.reduced)) {
+        // Return promptly on steering, gently at rest. Use elapsed seconds.
+        const k = returning ? (orbit.config.reduced ? 0 : 2 ** (-dt / .145))
+          : 1 / (1 + Math.hypot(x,y) * dt * 1.8)
+        x *= k; y *= k
+        if (Math.hypot(x,y) < .0001 && Math.abs(vx) + Math.abs(vy) < .001) x = y = 0
+      }
+    }
+    const {yaw, pitch} = orbit.pose
+    const u = -span * x * width / height
+    const v = -span * y / Math.max(.32, Math.sin(pitch))
+    offset.x = u * Math.cos(yaw) + v * Math.sin(yaw)
+    offset.z = v * Math.cos(yaw) - u * Math.sin(yaw)
+    return offset
+  }
+  return {down, move, up, cancel, tick, owns:id => points.has(id),
+    resize(w,h) { width = Math.max(1,w); height = Math.max(1,h); cancel() },
+    recenter() { cancel(); returning = true }}
+}
+
+
 // Optional steering adapter for bodies with a signed throttle, a turn axis
 // and an existing damped follow controller. All contacts stay in driver.step.
 export function withViewCourse(helm, orbit, {
   onPhase, readView, threshold, damping, turnGain = 6.8, counterSteer = .55,
-  turnLimit = () => 1, stickTolerance = .12, mode = 'view'
+  turnLimit = () => 1, stickTolerance = .12, mode = 'view', frame
 } = {}) {
   const guide = createViewCourse(orbit, {controls: helm, onPhase, readView, threshold, damping})
 
+  let worldView = false, centerHeading = 0
   function setMode(value) {
     if (!['view', 'look', 'hold'].includes(value)) throw new RangeError('Unknown camera mode')
     guide.setEnabled(value === 'view')
-    helm.setKeep(value === 'hold')
+    worldView = value === 'hold'
+    helm.setKeep(worldView)
   }
   setMode(mode)
 
@@ -172,7 +293,10 @@ export function withViewCourse(helm, orbit, {
       return input
     }
     const target = guide.sample(input.thrust)
-    if (!target) return input
+    return target ? steerTo(state, input, target) : input
+  }
+
+  function steerTo(state, input, target) {
     const delta = courseError(state, target), steer = state.steer ?? 0
     if (Math.abs(delta) < .0035 && Math.abs(steer) < .04) {
       guide.clear()
@@ -191,14 +315,36 @@ export function withViewCourse(helm, orbit, {
   }
 
   return Object.assign(Object.create(helm), {
-    down: guide.down, move: guide.move, up: guide.up,
-    clear: guide.clear, cancel: guide.cancel, cancelGesture: guide.cancelGesture,
-    resolve, setMode,
+    down: guide.down, up: guide.up,
+    move(...args) {
+      const before = orbit.target.pitch
+      const action = guide.move(...args)
+      if (action && orbit.target.pitch !== before) frame?.select()
+      return action
+    },
+    clear: guide.clear, cancelGesture: guide.cancelGesture,
+    cancel(reset = false) {
+      if (reset) frame?.reset()
+      guide.cancel(reset)
+    },
+    resolve, steerTo, setMode, selectView: guide.selectView,
     request(h, active) {
       // Key listeners and physics may both request follow before rendering.
-      helm.request(h, guide.phase === 'idle' && active)
+      if (!helm.following) frame?.sample()
+      helm.request(h, !worldView && guide.phase === 'idle' && active)
     },
-    step(...args) { helm.step(...args); guide.settle() },
-    center(h) { guide.clear(); helm.center(h) }
+    step(h, dt, speed) {
+      // A reset in world view is a one-shot turn. Driving or changing the
+      // subject's heading afterwards must not reattach a chase camera.
+      if (worldView) helm.step(centerHeading, dt, 0)
+      else helm.step(h, dt, speed)
+      guide.settle()
+    },
+    center(h) {
+      guide.clear()
+      frame?.reset()
+      centerHeading = h
+      helm.center(h)
+    }
   })
 }

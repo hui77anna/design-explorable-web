@@ -15,6 +15,15 @@
 
 迁移到自己的项目时保留打开、发现、选择、抵达与取消的顺序。海岛里的帆船、航线、跳伞选项、键盘选点方式、阻挡处理和具体时间都是独立设计。跳伞属于新增体验。详见[落地方法](spatial-sequence.md)。
 
+## 驾驶时镜头跟什么
+
+2026-12-24 在[实站](https://bruno-simon.com/)的桌面默认模式复查。鼠标斜拖时车和字一起移到画面一侧，按 W 后车平滑回到画面中部。按住 W 分别配合 D、A 转弯，能看见车身相对于路面转动。左键拖动用于平移观察，键盘负责推进和操舵。
+
+- [观察点与拖动](https://github.com/brunosimon/folio-2025/blob/70764a94756cc4de564e493c8ba46c4b5fe03ed1/sources/Game/View.js#L581-L711)将跟踪位置、取景中心和镜头方位分开处理。[主动输入](https://github.com/brunosimon/folio-2025/blob/70764a94756cc4de564e493c8ba46c4b5fe03ed1/sources/Game/View.js#L131-L161)能恢复位置跟踪。
+- [触屏方向](https://github.com/brunosimon/folio-2025/blob/70764a94756cc4de564e493c8ba46c4b5fe03ed1/sources/Game/Inputs/Nipple.js#L163-L188)与[操舵](https://github.com/brunosimon/folio-2025/blob/70764a94756cc4de564e493c8ba46c4b5fe03ed1/sources/Game/Player.js#L529-L599)依据公开源码核对。未在原站用实体手机测试。
+
+风屿采用位置跟随和拖海面平移，另加拖船旋转、引航、船尾跟随与手选俯仰记忆。其他场景按需求分配手势和控制方式，详见[接入说明](view-course.md)。
+
 ## 从代码核对的机制
 
 下面时间均为动画配置。链接指向具体代码，便于复查。
