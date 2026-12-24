@@ -25,7 +25,7 @@ Tap to play, then spin to seek. The island coasts as the song resumes where you 
 [![The harbor opens up and a red sailboat nudges two buoys aside.](docs/loops/wind-isle.gif)](https://explorable-web.github.io/wind-isle/)
 
 **[Wind Isle ↗](https://explorable-web.github.io/wind-isle/)**<br>
-Steer with WASD and watch the boat turn against a steady shoreline. Drag the water to pan or the sail to orbit. Press V to steer toward your view.
+Hold W and drag anywhere on the water to look around. Release to turn the boat smoothly toward your view.
 
 </td>
 </tr>

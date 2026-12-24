@@ -31,15 +31,11 @@ Tap to play. One full turn moves eight seconds. Drag the background to inspect, 
 
 Change the title and sail mark in the configuration. Keep `items` empty for a scene-only build. The example uses the skill’s `make-islands.py --scene-only --view-course` build. For any other setting, use [view-relative movement](../skills/design-explorable-web/references/view-course.md) with `pack-scene.py --view-course` and bind the helpers to the scene’s controls. Its steering replay runs with `node examples/wind-isle/check-course.mjs`.
 
-The opening keeps the harbor in view as the frame widens. Press `V` or tap the camera name at bottom right to cycle through three modes. The boat menu (`G`) also offers direct selection.
+Hold `W` or push the stick forward. Drag the water or sail to look around. Release to steer toward the new view. The boat turns under the camera and keeps the elevation and zoom you chose. Try a second drag midway through a turn, then take over with A/D or brake with B.
 
-| Mode | Drag | Movement |
-| --- | --- | --- |
-| 自由镜头 · Free, default | Drag water to pan. Drag the boat or use the right mouse button to change azimuth and elevation. | W/S drive along the hull. A/D turn it against a steady shoreline. Push the touch stick in the desired screen direction. Starting movement eases a displaced focus back toward the boat. |
-| 视角引航 · View steering | Drag to choose a bearing. | Hold W or push the stick up. When already moving, release the drag to change course. |
-| 船尾跟随 · Chase | Look around, then let go. | The camera eases behind the boat during travel. Heading comes from the helm. |
+At rest, drag to aim and press forward to depart. While coasting, the boat can finish the turn without extra thrust. A tap sets a route to reachable water or a buoy. A horizontal drag replaces the route on release. Vertical drags adjust elevation, and a two-finger pinch changes zoom. Press `C` to return to the stern view.
 
-In all three modes, check a near-water view, then drive, reverse and turn. Keep the selected pitch and zoom. Press `C` for a one-time return to the stern and default framing. Try a glancing hit on a buoy, then open the chart with `M`, visit Piano and check the next departure. Run `node skills/design-explorable-web/scripts/check-view-course.mjs` to check framing separately from heading.
+Check this from a low angle in the built page. Start on empty water, steer toward a landmark and compare the boat's path to the direction you selected. Try the map with `M` and check the next departure. The example replay exercises the bundled adapter and open-water physics. The skill's `node scripts/check-view-course.mjs` checks the shared controller independently.
 
 ## Check a release
 

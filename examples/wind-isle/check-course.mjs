@@ -1,6 +1,8 @@
 // Replay input against the shipped orbit and helm, with a small open-water
 // rudder model. Testing actual shorelines, the HUD and hit targets needs WebGL.
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {Script} from 'node:vm'
 import '../../skills/design-explorable-web/assets/orbit.js'
 import {createHelm, helmInput, sailingPose, sailStep} from '../../skills/design-explorable-web/assets/helm.mjs'
 import {withViewCourse} from '../../skills/design-explorable-web/assets/view-course.mjs'
@@ -168,3 +170,151 @@ for (const exit of ['center', 'teleport', 'cancelGesture', 'resize']) {
   assert.ok(abs(wrap(r.d.heading - expected)) < .005, exit)
 }
 console.log('Wind Isle steering OK:', runs, 'departures, plus overrides, pinch, flick, resize and reset.')
+
+// Replay the actual scene adapter, its pointer routing and its boat physics.
+// A generic helm test alone would also pass if the water still went to a pan.
+const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8')
+const source = html.split('<script id="runtime">')[1].split('</script>')[0]
+for (const stale of ['id="camMode"', 'id="cameraMode"', 'nextCamera(', 'n==="KeyV"', 'Wi.camera'])
+  assert.ok(!html.includes(stale), stale)
+assert.ok(source.includes('Li.down(e)') && source.includes('Li=islandCamera(Se)'))
+function section(start, end) {
+  const a = source.indexOf(start), b = source.indexOf(end,a)
+  assert.ok(a >= 0 && b > a, start)
+  return source.slice(a,b)
+}
+const runtime = new Script([
+  section('(function(s){"use strict";let t=(r,o,a)=>', 'var F0='),
+  section('function Rg(', 'var{sin:Ug'),
+  section('var Se=createExplorableOrbit(', ',ra=ae()') + ';',
+  section('function x6(', 'function _6(')
+].join('\n'))
+
+const flatWater = {heightAt:()=>0, clearWake(){}}
+const hull = {root:{position:{set(){}}, rotation:{}}, body:{rotation:{set(){}}}}
+function actual(hz = 60, touch = false, reduced = false, turn = .76) {
+  const cue = {classList:{toggle(){},remove(){}}, querySelector:()=>({})}
+  const env = {
+    vt:sin, Nt:cos, oi:abs, Kn:(a,b,t)=>a+(b-a)*t, gs:wrap,
+    Ht:(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),
+    xs:(a,b,h,t)=>h===0?b:b+(a-b)*2**(-t/h), Je:[], Or:()=>1e5, Sl:()=>0,
+    ee:'drive', Ve:reduced, Iu:0, on:null, Cs:null, Bn(){},
+    Ce:{visible:false,scale:{setScalar(){}}}, m0:{command:()=>({turn:.5,thrust:1})},
+    Ts:touch?7:null, Gi:{x:0,y:0}, clearTimeout(){}, setTimeout(){},
+    document:{getElementById:()=>cue, body:{classList:{contains:()=>touch}}}
+  }
+  runtime.runInNewContext(env)
+  const {Se:orbit, Li:helm, Dn:keys} = env
+  env.$e = env.Rg(hull,[],flatWater,null)
+  const d = env.Ot = env.$e.d
+  env.$e.park(0,0,initial)
+  d.turn = turn
+  orbit.resize(1180,720)
+  const view = () => wrap(orbit.pose.yaw + PI)
+  function power(on) {
+    if (touch) env.Gi.y = on ? -1 : 0
+    else if (on) keys.add('KeyW')
+    else keys.delete('KeyW')
+  }
+  function play(time=1/hz) {
+    const count = Math.ceil(120/hz)
+    for (let f=0; f<Math.round(time*hz); f++) {
+      for (let k=0;k<count;k++) env.x6(1/hz/count)
+      orbit.tick(1/hz)
+      env.Iu+=1/hz
+    }
+  }
+  const down = (id,x=180,y=304) => helm.down({
+    pointerId:id,clientX:x,clientY:y,timeStamp:env.Iu*1000,
+    pointerType:touch?'touch':'mouse',button:0
+  })
+  const move = (id,x,y) => helm.move(id,x,y,env.Iu*1000)
+  const up = id => helm.up(id,env.Iu*1000+92)
+  return {env,d,orbit,helm,keys,play,power,view,down,move,up}
+}
+
+let releases = 0
+for (const hz of [20,30,60,90,120,144,240]) for (const touch of [false,true]) {
+  for (const reduced of [false,true]) for (const turn of [.76,1,1.36]) {
+    for (const held of ['stopped','underway','coasting']) for (const dx of [-269,310]) {
+      const r = actual(hz,touch,reduced,turn)
+      const {d,orbit,play,power,view,down,move,up} = r
+      const chosen = wrap(view()-dx*.005)
+      power(held!=='stopped')
+      play(.6)
+      // Start well outside the hull at a non-stern angle.
+      assert.ok(down(1,820,280))
+      for (let i=1;i<=6;i++) {
+        move(1,820+dx*i/6,280-130*i/6)
+        play()
+        assert.ok(abs(wrap(d.heading-initial))<1e-6,'the drag must preview only')
+      }
+      if (held==='coasting') power(false)
+      assert.equal(up(1),'orbit')
+      const before = [d.x,d.z]
+      if (held==='stopped') {
+        play(.65)
+        assert.deepEqual([d.x,d.z],before)
+        assert.equal(d.heading,initial)
+        power(true)
+      }
+      play()
+      assert.ok(abs(wrap(d.heading-initial))<.23,'no instant hull rotation')
+      play(3)
+      assert.ok(abs(wrap(d.heading-chosen))<.005,'align with selected bearing')
+      assert.ok(abs(wrap(view()-chosen))<.001,'no orbit back to the old heading')
+      assert.ok(abs(orbit.pose.pitch-.174)<.001,'keep low elevation')
+      if (held==='coasting') assert.ok(abs(d.speed)<.02,'never add propulsion')
+      else assert.ok((d.x-before[0])*sin(chosen)+(d.z-before[1])*cos(chosen)>5)
+      releases++
+    }
+  }
+}
+{
+  const {env,down,move,up,orbit,view,d,play,power} = actual(60,true)
+  const start = view(), tilt = orbit.pose.pitch
+  env.on = {}
+  down(1); move(1,340,304)
+  assert.ok(env.on)
+  down(2,460,304); move(2,604,319); up(1); move(2,590,254)
+  assert.equal(up(2),'pinch')
+  assert.ok(env.on && orbit.target.zoom > 1.5)
+  env.on = null
+  power(true)
+  play(.5)
+  assert.ok(abs(orbit.pose.pitch-tilt)<.001 && abs(wrap(d.heading-initial))<.001)
+  const yaw = view()
+  down(1); move(1,181,435); up(1); play(.75)
+  assert.ok(abs(wrap(d.heading-initial))<.001 && abs(wrap(view()-yaw))<.02)
+  power(false)
+  env.on = {}
+  down(1); move(1,369,304); play(.12); up(1)
+  assert.equal(env.on,null)
+  play(3)
+  assert.ok(abs(wrap(view()-d.heading))<.005 && abs(wrap(view()-start))>.2)
+}
+for (const override of ['KeyA','KeyD','KeyB','cancel','replace']) {
+  const {helm,down,move,up,view,play,power,d,keys} = actual()
+  power(true)
+  play(.6)
+  down(1); move(1,441,304)
+  if (override==='cancel') {
+    helm.cancelGesture()
+    play(.7)
+    assert.equal(d.heading,initial)
+    continue
+  }
+  up(1); play(.1)
+  if (override==='replace') {
+    down(1); move(1,55,304); up(1)
+    play(3)
+    assert.ok(abs(wrap(d.heading-view()))<.005)
+  } else {
+    keys.add(override); play(.19); keys.delete(override)
+    play(.5)
+    const manual = d.heading
+    play(1)
+    assert.ok(abs(wrap(manual-d.heading))<.001 && abs(wrap(view()-d.heading))>.2)
+  }
+}
+console.log('Wind Isle HTML OK:',releases,'water drags, plus steering, route takeover, pinch and cancellation.')

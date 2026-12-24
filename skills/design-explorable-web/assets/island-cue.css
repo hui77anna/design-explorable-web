@@ -8,6 +8,7 @@
   transition:opacity .18s,transform .24s ease-out;
 }
 #courseCue svg {color:var(--lime);width:29px}
+#courseCue.aiming {transition-duration:.09s}
 #courseCue.show {opacity:1;transform:translate(-50%,0) rotate(-2deg)}
 @media(max-width:640px),(max-height:490px) {
   #courseCue {bottom:auto;top:max(22px,env(safe-area-inset-top));font-size:13px;padding:7px 22px}
@@ -15,23 +16,10 @@
 }
 @media(prefers-reduced-motion:reduce) {#courseCue {transition:none}}
 
-#cameraMode {
-  display:flex; justify-content:center; gap:7px; padding:0 12px; min-width:108px; width:auto;
-  line-height:1.2; font-size:13px; font-weight:600; letter-spacing:.035em;
-}
-#cameraMode svg {width:20px;height:20px;color:var(--lime);flex-shrink:0}
-#cameraMode kbd {margin-left:1px;font-size:11px;min-width:17px;height:18px;padding:0}
-#cameraMode svg > g, #courseCue.mode svg {display:none}
-#cameraMode[data-mode=hold] .free, #cameraMode[data-mode=view] .aim,
-#cameraMode[data-mode=look] .tail {display:inline}
-#camMode button {white-space:nowrap}
-#courseCue.mode {gap:0}
 @media(max-width:840px),(max-height:490px) {
   #guide {gap:8px;padding-inline:18px}
   #guide span {font-size:25px}
   #guide em {font-size:12px}
-  #cameraMode {min-width:92px;gap:5px;font-size:12px;padding:0 10px}
-  #cameraMode kbd {display:none}
 }
 @media(max-width:770px) {
   #guide, .touch #guide, #courseCue {top:max(22px,env(safe-area-inset-top));bottom:auto;left:calc(50% - 18px)}
@@ -40,10 +28,4 @@
   #guide em, .touch #guide em {font-size:12px}
   #guide span, .touch #guide span {font-size:22px}
   #guide, .touch #guide {border-radius:4px;background:#10283cd9}
-  #camMode button {font-size:12px}
-}
-@media(max-width:374px) {
-  .touch #cameraMode {min-width:78px;padding:0 7px}
-  .touch #cameraMode svg {width:16px}
-  .touch .foot {gap:5px;right:8px}
 }

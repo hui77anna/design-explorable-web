@@ -56,14 +56,14 @@ class Archipelago(unittest.TestCase):
         for copy in (page, exported):
             self.assertEqual(copy.count('id="courseCue"'), 1)
             self.assertEqual(copy.count('function createViewCourse('), 1)
-            self.assertEqual(copy.count('id="camMode"'), 1)
             self.assertIn('#courseCue.show', copy)
-            self.assertEqual(copy.count('id="cameraMode"'), 1)
             self.assertIn('Li=islandCamera(Se)', copy)
-            self.assertIn('Li.focus(Eu,s,o)', copy)
-            self.assertIn('Li.pointStick(Gi)', copy)
-            self.assertIn('Li.down(e,n)', copy)
-            self.assertIn('n==="KeyV"', copy)
+            self.assertIn('Li.down(e)', copy)
+            self.assertIn('拖动海面环顾 · 松手转向', copy)
+            self.assertIn('Li.resolve(Ot,', copy)
+            for marker in ('id="camMode"', 'id="cameraMode"', 'Wi.camera', 'nextCamera(',
+                           'n==="KeyV"', 'Li.focus(', '拖海面平移', '切换镜头', '航行中松开视角后'):
+                self.assertNotIn(marker, copy)
             self.assertIn('function createTravelFrame(', copy)
 
     def test_scene_only(self):

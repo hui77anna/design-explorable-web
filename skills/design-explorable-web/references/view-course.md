@@ -11,7 +11,7 @@ Use this when the brief says “drag to choose where I go”, “往哪看就往
 | Look around while moving | Keep the current heading and follow position. | Let the view settle back or stay put until recenter. Use [look and follow](helm.md). |
 | Inspect a product, interact with an object or pan a map | Give the gesture to that surface. | Keep the selection, object or map result. Leave travel alone. |
 
-For a new place with a freely moving subject and a chase camera, prefer choosing the direction when the user expects forward to mean ahead on screen. Preserve existing controls when the request concerns styling or inspection. Keep a way to look around without steering if the experience needs both. No fixed keys, menu, character or environment are required.
+Pick the simplest action that satisfies the brief. For “look around and turn on release”, use the second row on both the subject and the open background. Leave room for taps, pinch and the movement stick. Give visitors a switch only if they ask for distinct camera behaviors. Keep the same gesture on the first visit and on return.
 
 ## Choose a motion model
 
@@ -47,6 +47,14 @@ The helper uses a Y-up world. Heading zero faces +Z, positive yaw turns left, po
 - **True 3D travel** uses `createViewCourse(orbit, {spatial:true})` and `courseFromView(orbit.pose, true)` for the initial basis. Allow looking both ways, e.g. `pitchLimits:[-1.45, 1.45]`. Orbit pitch is the eye's elevation, so the viewing ray has the opposite pitch. Include `up` in the axes and movement check if camera-relative lift is wanted. Integrate all three components of `courseVector`. Treat a raised chase camera as framing unless the user actually aims into depth. For a horizon offset or custom reticle, provide `readView`.
 - **Smooth facing** can use `turnToCourse(current, target, dt, yawRate, pitchRate)`. Rates are radians per second. It follows the short arc and uses the gesture to break an exact half-turn tie. Apply it to orientation or the velocity basis according to the brief. Cap diagonal speed and preserve partial stick deflection.
 
+### Drag to look, release to steer
+
+Start a genuine drag anywhere on the scene. Keep the subject moving along its previous course while the pointer is held. On release, lock a single world bearing and turn the body toward it along the shorter arc. A vertical adjustment, a pinch, a cancelled drag or a move back to the start should leave the bearing alone. Let a new drag replace the last choice. Direct steering and braking take priority.
+
+With `withViewCourse`, choose `mode: 'view'` and `followHeading: false` to let the subject turn under the chosen view. Keep tracking position. At rest show the next input and wait. For a pivot-capable body already coasting at release, pass `align: true` alongside the real throttle until the turn completes or is cancelled. This permits steering at zero throttle. Leave propulsion under the visitor's control. Use `turnPower(facing, state)` for a custom throttle multiplier between 0 and 1, where `facing` is the cosine of the heading error. Keep small turns fluid and slow down before a tight reversal.
+
+See the [island adapter](../assets/island-cue.js) for an example that hands a tap route to manual steering on release, keeps the stick independent and treats a pinch as zoom only. Test a drag on empty space in the built page. A working steering helper can still be bypassed by the page's pointer handler.
+
 ### Framing a moving subject
 
 Give the camera separate controls for the tracked position, pan offset, yaw, elevation and zoom. Following a subject can mean keeping it in frame while it turns. In `hold` mode the subject can cross the screen sideways. In `view` mode a chosen bearing can steer it. In `look` mode yaw eases back behind it. Preserve user-selected elevation in all three with `createTravelFrame`.
@@ -66,11 +74,11 @@ Supply a function that returns a local pitch correction in radians for `terrainL
 - Advance the orbit once, then add `pan.tick(dt, span, driving)` to the fresh tracked XZ focus for this render. Use seconds and the visible **vertical** world span through the focus. For a perspective camera this is `2 * distance * tan(verticalFov / 2)` with the angle in radians. Do not add offsets to the subject or accumulate them on the last frame's focus.
 - Call `pan.resize(width,height)` on layout change, `pan.cancel()` on interruption and `pan.cancel(true)` on respawn. An explicit recenter uses `pan.recenter()` and `helm.center(heading)`. In world view, this resets framing once without reattaching yaw.
 - For a directional stick in world view, call `stickCourse(orbit.pose, stick, state.heading)` on stick input. Supply normalized X right and Y down. It returns null in the dead zone. Otherwise pass the captured target to `helm.steerTo(state, {...input, thrust:target.thrust, turn:0}, target)` each step. Clear it on release, brake or navigation. A stationary thumb keeps its chosen world direction through a camera drag.
-- To use the current view immediately when switching modes, call `helm.setMode('view')` followed by `helm.selectView()`. Wait for propulsion. A subsequent drag replaces that choice. Use [the island adapter](../assets/island-cue.js) as one integration example.
+- To use the current view immediately when switching modes, call `helm.setMode('view')` followed by `helm.selectView()`. Wait for propulsion. A subsequent drag replaces that choice. Keep this optional behavior separate from the direct gesture above.
 
 ### Steered movement
 
-For a body that can turn in place and uses signed throttle and steering, wrap the [follow controller](helm.md). The adapter pauses camera recentering during selection. Keep tracking position. Once aligned, let the damped camera follow again.
+For a body that can turn in place and uses signed throttle and steering, wrap the [follow controller](helm.md). The adapter pauses camera recentering during selection. Keep tracking position. Once aligned, the damped camera can follow heading again if enabled.
 
 ~~~js
 const frame = createTravelFrame(orbit)

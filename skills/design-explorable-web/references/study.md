@@ -22,7 +22,7 @@
 - [观察点与拖动](https://github.com/brunosimon/folio-2025/blob/70764a94756cc4de564e493c8ba46c4b5fe03ed1/sources/Game/View.js#L581-L711)将跟踪位置、取景中心和镜头方位分开处理。[主动输入](https://github.com/brunosimon/folio-2025/blob/70764a94756cc4de564e493c8ba46c4b5fe03ed1/sources/Game/View.js#L131-L161)能恢复位置跟踪。
 - [触屏方向](https://github.com/brunosimon/folio-2025/blob/70764a94756cc4de564e493c8ba46c4b5fe03ed1/sources/Game/Inputs/Nipple.js#L163-L188)与[操舵](https://github.com/brunosimon/folio-2025/blob/70764a94756cc4de564e493c8ba46c4b5fe03ed1/sources/Game/Player.js#L529-L599)依据公开源码核对。未在原站用实体手机测试。
 
-风屿采用位置跟随和拖海面平移，另加拖船旋转、引航、船尾跟随与手选俯仰记忆。其他场景按需求分配手势和控制方式，详见[接入说明](view-course.md)。
+风屿保留位置跟随，按使用者的要求把海面拖动改为旋转观察，松手后船头对准选好的方向。平移、环顾与视角引航可按需求选择，见[接入说明](view-course.md)。
 
 ## 从代码核对的机制
 

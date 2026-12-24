@@ -273,3 +273,44 @@ for (const yaw of [0,.5,-1.3,PI-.04]) for (const pitch of [.18,.64,1.42]) {
   }
 }
 console.log('Framing OK:',cameraRuns,'pitch, zoom and yaw replays plus pan, pinch and screen-direction checks.')
+
+// One gesture on the background, with a camera independent of the body.
+// Use an initial side view so a false selection is immediately visible.
+{
+  const orbit = makeOrbit(0,.58)
+  const helm = withViewCourse(createHelm(orbit),orbit,{
+    followHeading:false, turnPower:cosine=>cosine
+  })
+  const d = {heading:1.45, speed:4}
+  const robot = {d, step(dt,cmd) {
+    d.heading = wrap(d.heading + cmd.turn*dt*2)
+    d.speed = cmd.thrust*4
+  }}
+  const play = input => {
+    const cmd = helm.resolve(d,input)
+    sailStep(robot,helm,cmd,1/120,0,false)
+    orbit.tick(1/120)
+    return cmd
+  }
+  const drive = {thrust:1,turn:0}
+  const coast = {thrust:0,turn:0,align:true}
+  for (const [x,y] of [[590,320],[588,485]]) {
+    helm.down(3,590,320,0)
+    helm.move(3,474,320,24)
+    helm.move(3,x,y,100)
+    helm.up(3,200)
+    for(let i=0;i<120;i++) play(drive)
+    near(d.heading,1.45)
+  }
+  drag(helm,.65)
+  const selected = courseFromView(orbit.target)
+  const first = play(drive)
+  near(first.thrust,cos(selected.heading-1.45))
+  assert.ok(first.turn<0)
+  for(let i=0;i<300;i++) near(play(coast).thrust,0)
+  near(d.heading,selected.heading,.005)
+  for(let i=0;i<100;i++) play({thrust:1,turn:.55})
+  near(courseError(courseFromView(orbit.pose),selected),0,.001)
+  assert.ok(abs(courseError(d,selected))>.5)
+}
+console.log('Release steering OK: side view, cancelled direction, power, coasting and manual override.')

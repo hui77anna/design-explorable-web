@@ -85,6 +85,10 @@ export function createViewCourse(orbit, {
       aim = null
       side = Math.sign(yawTravel)
       setPhase('drag')
+    } else if (phase === 'drag') {
+      // A correction back to the start or a mostly vertical inspection
+      // must not commit an unrelated bearing from a side-on camera.
+      clear()
     }
     return action
   }
@@ -272,7 +276,8 @@ export function createFocusPan(orbit) {
 // and an existing damped follow controller. All contacts stay in driver.step.
 export function withViewCourse(helm, orbit, {
   onPhase, readView, threshold, damping, turnGain = 6.8, counterSteer = .55,
-  turnLimit = () => 1, stickTolerance = .12, mode = 'view', frame
+  turnLimit = () => 1, stickTolerance = .12, mode = 'view', frame,
+  followHeading = true, turnPower = null
 } = {}) {
   const guide = createViewCourse(orbit, {controls: helm, onPhase, readView, threshold, damping})
 
@@ -280,7 +285,7 @@ export function withViewCourse(helm, orbit, {
   function setMode(value) {
     if (!['view', 'look', 'hold'].includes(value)) throw new RangeError('Unknown camera mode')
     guide.setEnabled(value === 'view')
-    worldView = value === 'hold'
+    worldView = value === 'hold' || (value === 'view' && !followHeading)
     helm.setKeep(worldView)
   }
   setMode(mode)
@@ -292,7 +297,9 @@ export function withViewCourse(helm, orbit, {
       guide.clear()
       return input
     }
-    const target = guide.sample(input.thrust)
+    // A coasting body can finish a selected turn without adding thrust.
+    // The caller owns that decision and clears it on interruption.
+    const target = guide.sample(input.thrust || input.align)
     return target ? steerTo(state, input, target) : input
   }
 
@@ -304,11 +311,13 @@ export function withViewCourse(helm, orbit, {
     }
     // A pivot-capable body should slow before turning across its old path.
     // Restore power smoothly as it aligns, including in reverse.
-    const power = Math.max(0, Math.min(1, (Math.cos(delta) - .36) / .64))
+    const facing = Math.cos(delta)
+    const power = Math.max(0, Math.min(1, turnPower
+      ? turnPower(facing, state) : Math.max(0, (facing - .36) / .64) ** 2))
     const limit = turnLimit(state)
     return {
       ...input,
-      thrust: input.thrust * power * power,
+      thrust: input.thrust * power,
       turn: Math.max(-limit, Math.min(limit, turnGain * delta - counterSteer * steer)),
       brake: power === 0
     }

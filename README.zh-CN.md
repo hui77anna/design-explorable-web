@@ -25,7 +25,7 @@ npx skills add hui77anna/design-explorable-web --skill design-explorable-web
 [![码头展开成群岛，红帆船出航，推开两枚浮标。](docs/loops/wind-isle.gif)](https://explorable-web.github.io/wind-isle/)
 
 **[风屿 · Wind Isle ↗](https://explorable-web.github.io/wind-isle/)**<br>
-按住 W 出航，A、D 转向。拖海面平移，拖帆船旋转镜头。按 V 切到视角引航，朝你选的方向开。
+按住 W 出航，拖动海面自由环顾。松手后，船头就会平滑转向你看的方向。
 
 </td>
 </tr>
