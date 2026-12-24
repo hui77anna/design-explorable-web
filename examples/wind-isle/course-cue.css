@@ -1,0 +1,16 @@
+#courseCue {
+  position:absolute; left:50%; bottom:max(32px,env(safe-area-inset-bottom));
+  display:flex; align-items:center; gap:7px; padding:7px 34px 8px;
+  background:linear-gradient(90deg,transparent,#182536cd 18% 82%,transparent);
+  color:#fff9e8; font-size:14px; font-weight:550; letter-spacing:.05em;
+  text-shadow:0 1px 3px #142134; white-space:nowrap;
+  pointer-events:none; opacity:0; transform:translate(-50%,6px) rotate(-2deg);
+  transition:opacity .18s,transform .24s ease-out;
+}
+#courseCue svg {color:var(--lime);width:29px}
+#courseCue.show {opacity:1;transform:translate(-50%,0) rotate(-2deg)}
+@media(max-width:640px),(max-height:490px) {
+  #courseCue {bottom:auto;top:max(22px,env(safe-area-inset-top));font-size:13px;padding:7px 22px}
+  #courseCue svg {width:24px}
+}
+@media(prefers-reduced-motion:reduce) {#courseCue {transition:none}}

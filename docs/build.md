@@ -15,11 +15,8 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory examples
 Use Python 3.10 or newer at the repository root. Choose a fresh output name each time. The builders work offline. Only bundle source you trust.
 
 ~~~sh
-S=skills/design-explorable-web
 python3 examples/island-fm/src/build.py -o island-fm.html
-python3 "$S/scripts/make-islands.py" examples/wind-isle/scene.json --scene-only -o wind-isle.html
-python3 examples/moonwood/build.py -o moonwood.html
-python3 "$S/scripts/pack-scene.py" examples/bell-reef/src --discoveries -o bell-reef.html
+python3 examples/wind-isle/build.py -o wind-isle.html
 ~~~
 
 ### Island FM
@@ -30,32 +27,19 @@ Tap to play. One full turn moves eight seconds. Drag the background to inspect, 
 
 ### Wind Isle
 
-[Scene configuration](../examples/wind-isle/scene.json) · [Template](../skills/design-explorable-web/assets/wind-isle.html)
+[Scene configuration](../examples/wind-isle/scene.json) · [View steering](../examples/wind-isle/view-course.mjs) · [Builder](../examples/wind-isle/build.py)
 
-Change the title and sail mark in the configuration. Keep `items` empty for a scene-only build. Try a light touch and a glancing hit on a buoy. Open the chart with `M`, visit Piano and return from the close-up. Verify the next steering input after returning.
-
-### Moonwood
-
-[Forest source](../skills/design-explorable-web/assets/moonwood/) · [Gallery build](../examples/moonwood/build.py)
-
-The gallery builder adds a custom plaque in a temporary copy of the scene. To start without the plaque, run `python3 "$S/scripts/pack-scene.py" "$S/assets/moonwood" --play-ui --discoveries -o forest-base.html`. Test collecting and spending mushrooms, passing through the moon gate, then reopening the journal with `J`.
-
-### Bell Reef
-
-[Design notes in Chinese](bell-reef.md) · [Model](../examples/bell-reef/src/scene.js) · [Interaction](../examples/bell-reef/src/interaction.js) · [UI](../examples/bell-reef/src/shell.html)
-
-Use [scene.json](../examples/bell-reef/src/scene.json) for locations, text and journal entries. Give a different world its own storage key. If a completion rule changes, migrate the saved entry or assign a fresh ID. Check the collision shape, chart marker and arrival point after moving a landmark.
+Change the title and sail mark in the configuration. Keep `items` empty for a scene-only build. The example builder adds view steering to the shared island template. Its steering replay runs with `node examples/wind-isle/check-course.mjs`.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
-| Drive | WASD, Shift to boost | Left stick |
-| Rise or dive | Up or Down | Right arrows |
-| Inspect | Drag, wheel, C to recenter | Drag, pinch, recenter in the menu |
-| Sonar | Space or Ping | Ping |
-| Chart, log, lighting | M, J, T | Map, book and sun icons |
-| Pause or return | Esc, R | Menu |
+| Pick a heading | Drag horizontally, release, then hold W or ↑ | Drag the water, release, then push the stick up |
+| Change course under way | Keep W down and release the drag | Keep the stick forward and lift the other finger |
+| Steer or reverse | A and D steer, S reverses | Push sideways or down |
+| Return behind the boat | C cancels the selected heading | Tap the view button |
+| Inspect without steering | In the boat menu (G), choose 仅环顾 | Open the boat settings and choose 仅环顾 |
 
-After changing Chinese text, run `python3 "$S/scripts/embed-hanzi.py" examples/bell-reef/src --quill` before packing. If fontTools is available, the script subsets the typeface. See [typography](../skills/design-explorable-web/references/typography.md) for missing glyphs.
+The default setting, 视角引航, takes one bearing from the view. The bow turns toward it while the camera stays steady. The other two settings let the camera ease back after a look (仅环顾) or stay where you leave it (固定视角). Try a glancing hit on a buoy, then open the chart with M, visit Piano and check the next departure after returning.
 
 ## Check a release
 

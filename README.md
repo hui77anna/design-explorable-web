@@ -25,31 +25,13 @@ Tap to play, then spin to seek. The island coasts as the song resumes where you 
 [![The harbor opens up and a red sailboat nudges two buoys aside.](docs/loops/wind-isle.gif)](https://explorable-web.github.io/wind-isle/)
 
 **[Wind Isle ↗](https://explorable-web.github.io/wind-isle/)**<br>
-Nudge a buoy with the bow. Steer with WASD and drag to look around without changing course.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-[![A broom rider skims the path and collects three mushrooms.](docs/loops/moonwood.gif)](https://explorable-web.github.io/moonwood/)
-
-**[Moonwood ↗](https://explorable-web.github.io/moonwood/)**<br>
-Skim past mushrooms to collect them, then trade your haul at the treehouse.
-
-</td>
-<td width="50%" valign="top">
-
-[![A submarine sends out a sonar pulse and brushes a bell. RING appears above it.](docs/loops/bell-reef.gif)](https://explorable-web.github.io/bell-reef/)
-
-**[Bell Reef ↗](https://explorable-web.github.io/bell-reef/)**<br>
-Send a sonar pulse, then nudge the bell. Open your dive log with `J` and check the entry again after a reload.
+Drag to face a buoy, then hold W to sail toward it. Already sailing? Release the drag to turn.
 
 </td>
 </tr>
 </table>
 
-All four run in the browser. The demos have Chinese controls and hand-lettered English cues. For offline use, open [examples/index.html](examples/index.html) in a local checkout.
+Both demos run in the browser with Chinese controls and hand-lettered English cues. For offline use, open [examples/index.html](examples/index.html) in a local checkout.
 
 ## Make your own
 

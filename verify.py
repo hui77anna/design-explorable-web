@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 SKILL = ROOT / "skills" / "design-explorable-web"
 SCRIPTS = SKILL / "scripts"
 EXAMPLES = ROOT / "examples"
-FEATURED = ("island-fm", "wind-isle", "moonwood", "bell-reef")
+FEATURED = ("island-fm", "wind-isle")
 SITE = "https://explorable-web.github.io/"
 REPO = "https://github.com/hui77anna/design-explorable-web"
 
@@ -119,13 +119,14 @@ def main():
     for folder in [EXAMPLES / "island-fm/src", SKILL / "assets/moonwood", EXAMPLES / "bell-reef/src", EXAMPLES / "starport/src", EXAMPLES / "tideglass/src"]:
         for js in folder.glob("*.js"):
             run("node", "--check", js)
+    run("node", EXAMPLES / "wind-isle/check-course.mjs")
     builds = {
         "island-fm": (EXAMPLES / "island-fm/src/build.py",),
         "tideglass": (EXAMPLES / "tideglass/src/build.py",),
         "bell-reef": (SCRIPTS / "pack-scene.py", EXAMPLES / "bell-reef/src", "--discoveries"),
         "starport": (SCRIPTS / "pack-scene.py", EXAMPLES / "starport/src"),
         "moonwood": (EXAMPLES / "moonwood/build.py",),
-        "wind-isle": (SCRIPTS / "make-islands.py", EXAMPLES / "wind-isle/scene.json", "--scene-only")
+        "wind-isle": (EXAMPLES / "wind-isle/build.py",)
     }
     Gallery().check(builds)
     with TemporaryDirectory() as tmp:

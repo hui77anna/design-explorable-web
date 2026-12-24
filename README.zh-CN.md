@@ -25,25 +25,7 @@ npx skills add hui77anna/design-explorable-web --skill design-explorable-web
 [![码头展开成群岛，红帆船出航，推开两枚浮标。](docs/loops/wind-isle.gif)](https://explorable-web.github.io/wind-isle/)
 
 **[风屿 · Wind Isle ↗](https://explorable-web.github.io/wind-isle/)**<br>
-开船碰一碰浮标。用 WASD 航行，边开边拖动环顾，船仍沿着原来的方向走。
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-[![骑扫帚掠过林间小径，星菇计数从 0 增加到 3。](docs/loops/moonwood.gif)](https://explorable-web.github.io/moonwood/)
-
-**[月萤之森 · Moonwood ↗](https://explorable-web.github.io/moonwood/)**<br>
-贴着小径飞。从星菇旁边掠过，带着收集的星菇去橡果树屋换道具。
-
-</td>
-<td width="50%" valign="top">
-
-[![潜艇发出声呐，碰响水下浮铃，上方浮现手写的 RING。](docs/loops/bell-reef.gif)](https://explorable-web.github.io/bell-reef/)
-
-**[铃礁湾 · Bell Reef ↗](https://explorable-web.github.io/bell-reef/)**<br>
-发出声呐，再轻轻碰响浮铃。按 `J` 翻开潜航手记，看看刚刚划过的那一行。刷新后再翻一遍。
+拖动视角对准浮标，按住 W 或上推摇杆，开船碰一碰它。航行中按住前进再拖，松手就能转向。
 
 </td>
 </tr>
