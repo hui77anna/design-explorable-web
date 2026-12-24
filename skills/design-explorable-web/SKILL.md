@@ -1,6 +1,6 @@
 ---
 name: design-explorable-web
-description: Design, implement or review web UI that responds to direct manipulation. Use for tactile product controls, draggable 3D objects, interactive portfolios, explorable scenes and browser games. Covers inertia, orbit and follow cameras, contextual hints, hidden details and saved discoveries in DOM, Canvas or Three.js projects.
+description: Design, implement or review web UI that responds to direct manipulation. Use for tactile product controls, draggable 3D objects, interactive portfolios, explorable scenes and browser games. Covers inertia, orbit and follow cameras, view-relative movement, contextual hints, hidden details and saved discoveries in DOM, Canvas or Three.js projects.
 ---
 
 # Explorable Web
@@ -33,7 +33,8 @@ Use only the relevant references. The examples illustrate a standard of finish. 
 ### Movement and physical response
 
 - For [free inspection](references/orbit.md), allow horizontal orbit, vertical pitch, wheel and pinch zoom. Start a drag on a label or model when it has no competing control. Keep close-up, selection and camera movement separate. See [orbit.js](assets/orbit.js).
-- For [driving or flight](references/helm.md), steer in vehicle space. Let the vehicle turn first and damp camera follow. Allow manual look and zoom while moving, then hold briefly before easing back or waiting for recenter. Check reverse, tight turns, impact and teleport. See [helm.mjs](assets/helm.mjs).
+- For [movement after a camera drag](references/view-course.md), let forward follow the chosen view when exploring on foot, steering or flying. Drag to aim, release to turn if already moving, otherwise wait for input. Capture the direction once. Check actual displacement toward a visible landmark. See [view-course.mjs](assets/view-course.mjs).
+- For [look-around and follow](references/helm.md), keep the current course when the visitor only wants to inspect. Allow zoom and delayed recentering. Preserve explicit steering, physical limits, reverse and recovery. See [helm.mjs](assets/helm.mjs).
 - For [physical contact](references/physical-contacts.md), put a reachable object on the first route. Differentiate glancing contact, a nudge and a direct hit. Let a tether pull back or a loose object drift away. Keep terrain visible when it hides the subject.
 - For an [opening, map or custom action](references/spatial-sequence.md), reveal the world around the same subject. Project map markers from one coordinate system. Let preview, confirmation and cancellation share an action handler. See [scene-actions.js](assets/scene-actions.js), [play-action.js](assets/play-action.js) and the [map lab](assets/scene-lab.html).
 
@@ -65,7 +66,7 @@ Run checks for the parts you used from this folder.
 | Area | Commands |
 | --- | --- |
 | Actions, prompts and map | `node scripts/check-play.cjs` · `node scripts/check-placement.cjs` · `node scripts/check-scene.cjs` |
-| Camera and steering | `node scripts/check-orbit.cjs` · `node scripts/check-helm.mjs` |
+| Camera and steering | `node scripts/check-orbit.cjs` · `node scripts/check-helm.mjs` · `node scripts/check-view-course.mjs` |
 | Effects, marks and journal | `node scripts/check-discoveries.cjs` · `node scripts/check-scene-marks.cjs` · `node scripts/check-book.cjs` |
 | Editor and generator | `python3 scripts/check-world.py` · `python3 scripts/check-islands.py` |
 

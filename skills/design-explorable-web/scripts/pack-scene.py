@@ -11,7 +11,7 @@ def read(path):
     return path.read_text(encoding='utf-8')
 
 
-def bundle(project, play_ui=False, discoveries=False, scene_marks=False):
+def bundle(project, play_ui=False, discoveries=False, scene_marks=False, view_course=False):
     shell = read(project / 'shell.html')
     if shell.count('@@APP@@') != 1:
         raise ValueError('Expected one @@APP@@ in a script tag')
@@ -26,10 +26,13 @@ def bundle(project, play_ui=False, discoveries=False, scene_marks=False):
         engine += '\n;' + read(assets / 'discovery-book.js')
     if scene_marks:
         engine += '\n;' + read(assets / 'scene-mark.js')
+    helpers = [read(assets / 'helm.mjs').replace('export ', '')]
+    if view_course:
+        helpers.append(read(assets / 'view-course.mjs').replace('export function ', 'function '))
     code = '\n'.join([
         '(()=>{', 'const sys=' + data.replace('<', r'\u003c'),
         'const T=THREE,pi=Math.PI', read(assets / 'primitives.js'),
-        read(assets / 'helm.mjs').replace('export ', ''),
+        *helpers,
         read(project / 'scene.js'), read(project / 'interaction.js'), '})()'
     ])
     if '</script' in (engine + code).lower():
@@ -47,8 +50,10 @@ if __name__ == '__main__':
                      help='Inline createDiscoveryBook for natural discoveries and review')
     cli.add_argument('--scene-marks', action='store_true',
                      help='Inline createSceneMark for optional in-world text and images')
+    cli.add_argument('--view-course', action='store_true',
+                     help='Inline view-relative movement, turn and chase-camera helpers')
     args = cli.parse_args()
-    html = bundle(args.project, args.play_ui, args.discoveries, args.scene_marks)
+    html = bundle(args.project, args.play_ui, args.discoveries, args.scene_marks, args.view_course)
     with args.output.open('xb') as file:
         file.write(html)
     print(hashlib.sha256(html).hexdigest())

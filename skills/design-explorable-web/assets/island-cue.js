@@ -1,3 +1,13 @@
+// The island's hull can pivot at rest. This extra rudder travel belongs to
+// that driver only. Its normal range returns as the hull gathers speed.
+const islandCameraModes = ['view', 'look', 'hold']
+function islandCourseOptions() {
+  return {
+    onPhase: showCourseCue,
+    turnLimit: state => 1 + .4 * Math.max(0, Math.min(1, 1 - Math.abs(state.speed) / 5))
+  }
+}
+
 // Display only a short cue after a horizontal drag. No input is captured.
 let courseTimeout
 function showCourseCue(phase) {

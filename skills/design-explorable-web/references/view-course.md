@@ -1,0 +1,73 @@
+# Move where you look
+
+Use this when the brief says “drag to choose where I go”, “往哪看就往哪走” or “拖完视角，前进还是原来的方向”. Pick a visible landmark. Drag until it is ahead, release and press forward. The subject should close the distance to that landmark in open space. A camera that swings back to the original heading fails this check.
+
+## Decide what a drag means
+
+| Intent | While dragging | On release |
+| --- | --- | --- |
+| Choose the next direction | Move the view immediately. Keep the previous travel basis under held input. | At rest, wait for movement. With forward held, start turning on release. |
+| Look around while moving | Keep the current heading and follow position. | Let the view settle back or stay put until recenter. Use [look and follow](helm.md). |
+| Inspect a product, interact with an object or pan a map | Give the gesture to that surface. | Keep the selection, object or map result. Leave travel alone. |
+
+For a new place with a freely moving subject and a chase camera, prefer choosing the direction when the user expects forward to mean ahead on screen. Preserve existing controls when the request concerns styling or inspection. Keep a way to look around without steering if the experience needs both. No fixed keys, menu, character or environment are required.
+
+## Choose a motion model
+
+Use [view-course.mjs](../assets/view-course.mjs) with [orbit.js](../assets/orbit.js), or apply the same rules to the project's controller. For an offline build, `python3 scripts/pack-scene.py path/to/scene --view-course -o preview.html` inlines the functions below alongside `createExplorableOrbit` and `createHelm`. Bind them in `interaction.js`. For an ES module project import the named functions you use. Keep one controller per active camera.
+
+### Free movement
+
+Use a stable travel frame for walking, skating, moving a cursor through space or flying freely. A character may face its actual velocity while strafing. Keep that animation separate from the reference for the next step.
+
+~~~js
+const orbit = createExplorableOrbit({yaw: Math.PI, pitch: .5})
+const guide = createViewCourse(orbit, {onPhase: updateHint})
+let basis = courseFromView(orbit.pose)
+
+function move(dt, axes) {
+  // Signed axes after dead zones. Right is positive to screen right.
+  const {forward, right} = axes
+  const target = guide.sample(forward !== 0 || right !== 0)
+  if (target) {
+    basis = target
+    guide.clear()
+  }
+  const v = courseVector(basis, {forward, right})
+  moveWithCollisions(v.x * speed * dt, 0, v.z * speed * dt)
+}
+~~~
+
+Call `move` every physics step including idle steps. Keep the camera focus on the resolved position. Call `orbit.tick(dt)` once per rendered frame. Supply the scene's movement, collision and hint handlers. When the user stops, stop requesting acceleration. Apply any momentum in the existing integrator.
+
+The helper uses a Y-up world. Heading zero faces +Z, positive yaw turns left, positive travel pitch climbs. Orbit yaw points from the focus to the eye, so travel heading is `wrap(yaw + π)`. If the engine already supplies a world-space forward vector, use `atan2(forward.x, forward.z)` directly with `readView(pose, spatial)` returning `{heading, pitch}`. Near a vertical view keep the last reliable horizontal heading. Convert model-axis offsets at the boundary. Exclude decorative shake and roll.
+
+- **Ground or a fixed height** uses the default horizontal bearing. Keep gravity, slopes, jumping or independent lift in the movement controller. A vertical inspection drag should leave heading alone.
+- **True 3D travel** uses `createViewCourse(orbit, {spatial:true})` and `courseFromView(orbit.pose, true)` for the initial basis. Allow looking both ways, e.g. `pitchLimits:[-1.45, 1.45]`. Orbit pitch is the eye's elevation, so the viewing ray has the opposite pitch. Include `up` in the axes and movement check if camera-relative lift is wanted. Integrate all three components of `courseVector`. Treat a raised chase camera as framing unless the user actually aims into depth. For a horizon offset or custom reticle, provide `readView`.
+- **Smooth facing** can use `turnToCourse(current, target, dt, yawRate, pitchRate)`. Rates are radians per second. It follows the short arc and uses the gesture to break an exact half-turn tie. Apply it to orientation or the velocity basis according to the brief. Cap diagonal speed and preserve partial stick deflection.
+
+### Steered movement
+
+For a body that can turn in place and uses signed throttle and steering, wrap the [follow controller](helm.md). The adapter pauses camera recentering during selection. Keep tracking position. Once aligned, let the damped camera follow again.
+
+~~~js
+const helm = withViewCourse(createHelm(orbit), orbit, {onPhase: updateHint})
+
+function physics(dt, time, input) {
+  const cmd = helm.resolve(driver.d, input)
+  sailStep(driver, helm, cmd, dt, time, orbit.config.reduced)
+}
+~~~
+
+Here `driver.d` supplies `heading` and optional `steer` and `speed`. The existing driver receives `thrust`, `turn`, `brake` and its other inputs. Call `resolve` on raw input every substep. Do not feed the assisted command into the next step. For a different driver, use `guide.sample(moving)` to get the locked target, `courseError(current, target)` for signed radians and `guide.clear()` when aligned. Use the existing steering limits, acceleration and contacts. A wheeled vehicle that needs forward motion to turn should take a feasible arc. Keep a safe reverse path and test it near obstacles. Do not use a pivot brake on a vehicle that cannot pivot.
+
+The adapter supports `helm.setMode('view')`, `'look'` and `'hold'`. The last two retain the original heading with a delayed return or a fixed view. Direct steering, braking and navigation commands take priority. Fit `turnGain`, `counterSteer`, `turnLimit(state)` and `stickTolerance` to the physical controls. A shift in a camera's follow angle must never steer the next frame.
+
+## Input, cues and recovery
+
+1. Size the orbit with `orbit.resize(width, height)`. Route scene pointers through `guide.down / move / up` or the wrapped helm, once. Use [the orbit arguments](orbit.md). Capture the pointer and skip clicks after a real drag. Keep the movement stick on its own pointer. A second camera finger, pinch, wheel or cancelled drag must not choose a new course.
+2. `onPhase` reports `drag → ready → turn → idle`. At rest show a brief nearby arrow and the current input, such as “W · Walk this way” or “上推摇杆，向这里飞”. With movement already held, let the turn itself confirm the action. Hide the cue on use, interruption or timeout. Never cover the subject or stick.
+3. While held, preview the view only. For a release with movement already held, take the last gesture target. For a later departure, take the visible direction after any coast. Capture once. A second deliberate drag can replace it. Leave the selected zoom in place. Respect reduced motion.
+4. Use `cancelGesture()` on cancellation of an owned pointer. On blur, menus, route changes and respawn, clear held inputs, timers and stale intent. `cancel(true)` drops even an unstarted course. `cancel()` can retain a resting view through resize. On recenter call `helm.center(heading)` or clear the guide and restore the intended orbit. After teleport rebuild the movement basis from the arrival pose.
+
+Run `node scripts/check-view-course.mjs`. Then [check the result in a browser](acceptance.md) from both sides and from behind. Measure the subject's displacement toward the selected landmark. Camera rotation alone does not demonstrate movement.

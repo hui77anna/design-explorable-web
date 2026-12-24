@@ -47,8 +47,9 @@ I chose. Keep the keyboard slider in sync.
 **Invent a world**
 ~~~text
 $design-explorable-web Build a weather station above the clouds. Let me
-glide between windsocks. The first time I land into the wind, cross
-“Soft landing” off in my field notes. Deliver one offline HTML file.
+drag to face a windsock and glide toward it when I press forward.
+The first time I land into the wind, cross “Soft landing” off in my
+field notes. Deliver one offline HTML file.
 ~~~
 
 **Hide a detail**
@@ -68,6 +69,6 @@ Copy the entire [design-explorable-web folder](skills/design-explorable-web/) in
 
 ## Inside the skill
 
-[Gesture design](skills/design-explorable-web/references/product-object.md) · [Motion and inertia](skills/design-explorable-web/references/motion.md) · [Build and test](docs/build.md) · [Credits and licensing](THIRD_PARTY.md)
+[Gesture design](skills/design-explorable-web/references/product-object.md) · [Motion and inertia](skills/design-explorable-web/references/motion.md) · [Move where you look](skills/design-explorable-web/references/view-course.md) · [Build and test](docs/build.md) · [Credits and licensing](THIRD_PARTY.md)
 
 The [specialist guides](skills/design-explorable-web/references/) include Chinese notes on lighting, free cameras, collision response, typography and saved discoveries.

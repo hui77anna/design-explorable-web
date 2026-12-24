@@ -1,4 +1,8 @@
-# 开船时也能环顾，转弯时镜头稍后跟上
+# 跟随镜头与独立环顾
+
+先确认拖动是否要改变下一次前进方向。想要「看向哪就往哪走」时，按[视角引航](view-course.md)将手势接入移动控制。自由平移可以直接用相对视角的移动向量，转向型主体先对准再恢复跟随。两种方式都可以保留只看风景的选项。
+
+以下用开船演示 `createHelm` 的基础跟随和独立环顾。表中的回正时机适用于仅环顾。选择视角引航时，等待前进或正在转向的镜头都不应被拉回旧方向。
 
 遇到「开起来方向不对」先把船头转到画面下方，按住前进，再单独按左、右和倒退。观察到底是按键映射错了、镜头只跟位置，还是摇杆把旋转中的画面又当成了输入。以下数值取自《风屿》，用于试调，其他项目按载具速度和画面留白重测。
 
@@ -25,7 +29,7 @@
 4. 镜头中心可用位置加约 0.19 秒速度前瞻，再以约 77 ms 半衰期跟随。下方留出足以看清船尾的空间，上方看得见目标。速度附加拉远与手动缩放分开，撞击减速时单独平滑拉远量。高塔挡住船时可按距离抬高机位，保持方位角稳定。自由观察时交还俯仰控制。
 5. 从船尾实际看一次。检查灯、树冠、角色背包或船帆是否挡住首个目标。优先调整物件间距和主体姿态，必要时用[局部轮廓](physical-contacts.md)标出被挡住的部分，保留场景地形。
 
-## 接入
+## 仅环顾的接入示例
 
 使用[自由视角控制器](../assets/orbit.js)和[跟随控制器](../assets/helm.mjs)。后者只需要角度、输入和时间，不依赖渲染器。单文件交付时由打包器内联两个模块。
 
@@ -59,4 +63,5 @@ function update(dt, time, keys, stick, routeCommand) {
 - 把场景指针交给 `helm.down / move / up`，参数和返回值与 [orbit 的手势接口](orbit.md)一致。滚轮仍交给 `orbit.wheel`。只在 `helm.up` 返回 `tap` 时做点选。摇杆单独捕获自己的指针。
 - 按键、摇杆变化时同步调用 `helm.request(heading, engaged)` 更新控制权，避免同帧松键后立刻拖动被旧状态吞掉。整次指针被取消时调用 `helm.cancelGesture()`。切后台或进入菜单时调用 `helm.cancel()`，同时清按键、摇杆和临时导航。
 - 用 `helm.setKeep(true)` 保持当前角度，`helm.setKeep(false)` 恢复默认策略。回正用 `helm.center(driver.d.heading)`，保留动力与自动路线。传送先用 `helm.cancel(true)` 取消旧输入与手动观察状态，移动主体，再调用 `orbit.restore(sailingPose(driver.d.heading, elevation()))` 并同步镜头中心。跳伞等独立体验可单独保存和恢复 `orbit.snapshot()`。
-- 执行 `node scripts/check-helm.mjs` 回放方向和手势，再按[验收清单](acceptance.md)实操。回放无法判断屏幕上的可见性、帧率和真机触控延迟。
+- 将 `createHelm` 交给 `withViewCourse` 后，改用 `setMode("view")`、`setMode("look")` 或 `setMode("hold")`。每个物理子步先调用 `resolve`，详见[转向示例](view-course.md)。
+- 执行 `node scripts/check-helm.mjs` 回放基础跟随，选向时加测 `node scripts/check-view-course.mjs`，再按[验收清单](acceptance.md)实操。回放无法判断屏幕上的可见性、帧率和真机触控延迟。

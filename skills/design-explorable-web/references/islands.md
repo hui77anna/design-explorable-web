@@ -1,12 +1,14 @@
 # 风屿的 3D 交互和内容配置
 
+要复用《风屿》的[视角引航](view-course.md)，在 `make-islands.py` 命令中加 `--view-course`。停下时拖动选方向，按前进才出发。一直按住前进时，松手就开始转向。船坞可切换仅环顾或固定视角。省略参数会保留原模板的环顾方式。
+
 ## 只展示场景时
 
 用户只想体验 3D UI、操作和光影时，生成纯场景版。以下命令从 Skill 目录运行，输出路径请使用新文件名。
 
 ```sh
 printf '%s\n' '{"title":"风屿 · Wind Isle","mark":"WI","items":[]}' > scene.json
-python3 scripts/make-islands.py scene.json --scene-only -o wind-isle.html
+python3 scripts/make-islands.py scene.json --scene-only --view-course -o wind-isle.html
 ```
 
 该模式只接受空的 `items`。地图可直达各地标，琴键岛和风筝岛提供模型旋转、切换光线和继续航行。发布前检查开场、全局菜单、地图、靠岸、返回和 WebGL 不可用时的提示，确认没有无关的目录或外部页面入口。

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import '../../skills/design-explorable-web/assets/orbit.js'
 import {createHelm, helmInput, sailingPose, sailStep} from '../../skills/design-explorable-web/assets/helm.mjs'
-import {withViewCourse} from './view-course.mjs'
+import {withViewCourse} from '../../skills/design-explorable-web/assets/view-course.mjs'
 
 const {sin, cos, abs, PI} = Math
 const wrap = angle => Math.atan2(sin(angle), cos(angle))
@@ -17,7 +17,10 @@ function rig(hz = 60, reduced = false) {
   const orbit = createExplorableOrbit({...sailingPose(initial), reduced})
   orbit.resize(1180, 720)
   let phase = 'idle', now = 0
-  const helm = withViewCourse(createHelm(orbit), orbit, value => { phase = value })
+  const helm = withViewCourse(createHelm(orbit), orbit, {
+    onPhase: value => { phase = value },
+    turnLimit: state => 1 + .4 * Math.max(0, 1 - Math.abs(state.speed) / 5)
+  })
   const d = {heading:initial, steer:0, speed:0, x:0, z:0}
   const driver = { d, step(dt, {turn, thrust, brake}) {
     const damping = !turn ? .019 : turn * d.steer < 0 ? .016 : .036
@@ -86,14 +89,14 @@ for (const hz of [20, 30, 60, 90, 120, 144, 240]) {
   }
 }
 
-for (const mode of [1, 2]) {
+for (const mode of ['look', 'hold']) {
   const r = rig()
   r.helm.setMode(mode)
   r.drag(1.8, forward)
   r.play(forward, 3.5)
   assert.equal(r.d.heading, initial)
   const gap = abs(wrap(r.view() - initial))
-  assert.ok(mode === 1 ? gap < .001 : gap > 1.7)
+  assert.ok(mode === 'look' ? gap < .001 : gap > 1.7)
 }
 for (const input of [key('KeyD'), key('KeyA'), stick(.8, -.5),
                      {...idle, brake:true}, {...forward, pilot:true}]) {

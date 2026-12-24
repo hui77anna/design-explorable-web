@@ -27,9 +27,9 @@ Tap to play. One full turn moves eight seconds. Drag the background to inspect, 
 
 ### Wind Isle
 
-[Scene configuration](../examples/wind-isle/scene.json) · [View steering](../examples/wind-isle/view-course.mjs) · [Builder](../examples/wind-isle/build.py)
+[Scene configuration](../examples/wind-isle/scene.json) · [View steering](../skills/design-explorable-web/assets/view-course.mjs) · [Builder](../examples/wind-isle/build.py)
 
-Change the title and sail mark in the configuration. Keep `items` empty for a scene-only build. The example builder adds view steering to the shared island template. Its steering replay runs with `node examples/wind-isle/check-course.mjs`.
+Change the title and sail mark in the configuration. Keep `items` empty for a scene-only build. The example uses the skill’s `make-islands.py --scene-only --view-course` build. For any other setting, use [view-relative movement](../skills/design-explorable-web/references/view-course.md) with `pack-scene.py --view-course` and bind the helpers to the scene’s controls. Its steering replay runs with `node examples/wind-isle/check-course.mjs`.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |

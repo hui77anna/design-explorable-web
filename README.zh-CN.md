@@ -45,7 +45,8 @@ $design-explorable-web 保留我的台灯详情页。转动黄铜旋钮时，让
 
 **做一个新世界**
 ~~~text
-$design-explorable-web 做一座云上的气象站，让我驾驶滑翔翼在风向袋之间穿行。
+$design-explorable-web 做一座云上的气象站，让我拖动视角对准风向袋，
+按前进就朝它滑翔。
 第一次迎风降落时，把手记里的「轻轻落地」划掉。交付一份离线单文件 HTML。
 ~~~
 
@@ -66,6 +67,6 @@ Skill 会沿用你项目的技术栈和视觉风格。想先诊断手感时，�
 
 ## 进一步阅读
 
-[单物件交互](skills/design-explorable-web/references/product-object.md) · [手感和惯性](skills/design-explorable-web/references/motion.md) · [重建与测试](docs/build.md) · [组件和授权](THIRD_PARTY.md)
+[单物件交互](skills/design-explorable-web/references/product-object.md) · [手感和惯性](skills/design-explorable-web/references/motion.md) · [拖动视角选方向](skills/design-explorable-web/references/view-course.md) · [重建与测试](docs/build.md) · [组件和授权](THIRD_PARTY.md)
 
 中文专题包括[场景与光影](skills/design-explorable-web/references/scene-craft.md)、[驾驶与环顾](skills/design-explorable-web/references/helm.md)、[场景里的印记](skills/design-explorable-web/references/scene-marks.md)、[发现记录](skills/design-explorable-web/references/discovery-book.md)和[验收清单](skills/design-explorable-web/references/acceptance.md)。

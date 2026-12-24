@@ -193,10 +193,57 @@ def scene_only(page):
     return page
 
 
-def build(source, output, only_scene=False):
+def add_view_course(page, *, shell_only=False):
+    def change(anchor, replacement):
+        nonlocal page
+        if page.count(anchor) != 1:
+            raise ValueError(f"Wind Isle template changed near {anchor[:35]!r}")
+        page = page.replace(anchor, replacement)
+
+    if not shell_only:
+        # All runtime bindings live in the same template closure. Keep the
+        # adapter at this boundary so an older island can retain its own helm.
+        module = (TEMPLATE.parent / "view-course.mjs").read_text(encoding="utf-8")
+        module = module.replace("export function ", "function ")
+        feedback = (TEMPLATE.parent / "island-cue.js").read_text(encoding="utf-8")
+        change("function Ig(", f"\n{module}\n{feedback}\nfunction Ig(")
+        change("Li=Ig(Se,()=>Sl(Ot.x,Ot.z))", "Li=withViewCourse(Ig(Se,()=>Sl(Ot.x,Ot.z)),Se,islandCourseOptions())")
+        raw_input = "{thrust:t,turn:e,brake:n,boost:i,pilot:!!on}"
+        change(f"Dg($e,Li,{raw_input},s,Iu,Ve)", f"Dg($e,Li,Li.resolve(Ot,{raw_input}),s,Iu,Ve)")
+        change("function g6(s,t,e){on=null,", "function g6(s,t,e){Li.clear(),on=null,")
+        change(r's("camMode",["\u7F13\u6162\u8DDF\u968F","\u4FDD\u6301\u89C6\u89D2"],"camera",r=>Li.setKeep(r===1))',
+               's("camMode",["视角引航","仅环顾","固定视角"],"camera",r=>{Li.setMode(islandCameraModes[r]);refreshCourseHelp()})')
+        change(r'j("guide").querySelector("em").textContent=s?"\u5DE6\u624B\u6447\u6746 \xB7 \u53F3\u624B\u62D6\u52A8\u73AF\u987E":"\u822A\u884C\u4E2D\u53EF\u62D6\u52A8\u73AF\u987E \xB7 C \u56DE\u6B63"',
+               "refreshCourseHelp()")
+
+        # A saved editor copy combines this runtime with a separate, encoded
+        # HTML shell. Both shells must contain the cue and its styles.
+        template = re.search(r'k\("([A-Za-z0-9+/=]+)"\),e\("runtime"\)\.textContent', page)
+        if not template:
+            raise ValueError("Missing Wind Isle export shell")
+        shell = base64.b64decode(template[1], validate=True).decode("utf-8")
+        updated = add_view_course(shell, shell_only=True)
+        change(template[1], base64.b64encode(updated.encode("utf-8")).decode("ascii"))
+
+    change("航行中松开视角后", "拖动视角后")
+    change("方向键或 WASD 航行，镜头跟随船头。航行中可拖动环顾，滚轮缩放，C 回到船尾，M 打开地图",
+           "拖动视角后按 W 或上方向键朝画面前方开。A、D 操舵，S 倒退，滚轮缩放，C 回到船尾，M 打开地图")
+    change("航行中可拖动环顾 · C 回正", "拖动选方向 · W 前进 · C 回正")
+    change('<span id="gateArrow"', '''<div id="courseCue" aria-hidden="true">
+  <svg viewBox="0 0 36 22" fill="none" width="36" height="22"><path d="M4 16Q12 10 18 3L32 16Q19 10 4 16ZM13 19Q18 17 23 19" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span></span></div>
+ <span id="gateArrow"''')
+    css = (TEMPLATE.parent / "island-cue.css").read_text(encoding="utf-8")
+    change("</head>", f"<style>\n{css}</style>\n</head>")
+    return page
+
+
+def build(source, output, only_scene=False, view_course=False):
     if output.suffix.lower() not in ('.html', '.htm'):
         raise ValueError('输出文件名请以 .html 或 .htm 结尾')
     page = TEMPLATE.read_text(encoding='utf-8')
+    if view_course:
+        page = add_view_course(page)
     if page.count(MARKER) != 1:
         raise ValueError('模板缺少唯一的 files 清单')
     before, _, rest = page.partition(MARKER)
@@ -230,8 +277,9 @@ if __name__ == '__main__':
     parser.add_argument('catalog', type=Path, help='UTF-8 编码的 JSON 清单')
     parser.add_argument('-o', '--output', type=Path, required=True, help='新建的 HTML 文件路径')
     parser.add_argument('--scene-only', action='store_true', help='只展示三维交互，关闭作品入口和编辑器')
+    parser.add_argument('--view-course', action='store_true', help='拖动视角选航向，前进时平滑转向，船坞可切回仅环顾')
     args = parser.parse_args()
     try:
-        build(args.catalog, args.output, args.scene_only)
+        build(args.catalog, args.output, args.scene_only, args.view_course)
     except (ValueError, OSError, KeyError, RecursionError) as err:
         parser.error(str(err))

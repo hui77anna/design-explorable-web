@@ -2,6 +2,7 @@
 import base64
 import html
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -24,12 +25,12 @@ class Archipelago(unittest.TestCase):
         self.config = self.media / '作品清单.json'
         self.output = self.root / '海上相册 01.html'
 
-    def build(self, catalog, ok=True, *, scene=False):
+    def build(self, catalog, ok=True, *, scene=False, course=False):
         raw = catalog if isinstance(catalog, str) else json.dumps(catalog, ensure_ascii=False)
         self.config.write_text(raw, encoding='utf-8')
         result = subprocess.run(
             [sys.executable, '-B', str(BUILDER), str(self.config.relative_to(self.root)),
-             '-o', str(self.output), *(['--scene-only'] if scene else [])], cwd=self.root, capture_output=True, encoding='utf-8',
+             '-o', str(self.output), *(['--view-course'] if course else []), *(['--scene-only'] if scene else [])], cwd=self.root, capture_output=True, encoding='utf-8',
         )
         if not ok:
             self.assertNotEqual(result.returncode, 0)
@@ -43,6 +44,20 @@ class Archipelago(unittest.TestCase):
         self.assertEqual(html.unescape(page.split('<title>', 1)[1].split('</title>', 1)[0]),
                          data['title'])
         return data
+
+    def test_view_course_export(self):
+        data = self.build({'items': []}, course=True)
+        page = self.output.read_text(encoding='utf-8')
+        runtime = page.split('<script id="runtime">', 1)[1].split('</script>', 1)[0]
+        shell = re.search(r'k\("([A-Za-z0-9+/=]+)"\),e\("runtime"\)\.textContent', runtime)
+        self.assertIsNotNone(shell)
+        exported = base64.b64decode(shell[1]).decode('utf-8')
+        exported = exported.replace('@@RUNTIME@@', runtime).replace('@@FILES@@', json.dumps(data))
+        for copy in (page, exported):
+            self.assertEqual(copy.count('id="courseCue"'), 1)
+            self.assertEqual(copy.count('function createViewCourse('), 1)
+            self.assertEqual(copy.count('id="camMode"'), 1)
+            self.assertIn('#courseCue.show', copy)
 
     def test_scene_only(self):
         self.build({'items': [{'island': 'music', 'title': 'Wharf', 'text': 'a'}]}, ok=False, scene=True)
